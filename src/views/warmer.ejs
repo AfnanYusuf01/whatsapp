@@ -1,1191 +1,1429 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WhatsApp Warmer Service Testing</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-          sans-serif;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        min-height: 100vh;
-        padding: 20px;
-      }
-
-      .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-        overflow: hidden;
-      }
-
-      .header {
-        background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-        color: white;
-        padding: 30px;
-        text-align: center;
-      }
-
-      .header h1 {
-        font-size: 2.5rem;
-        margin-bottom: 10px;
-      }
-
-      .header p {
-        font-size: 1.1rem;
-        opacity: 0.9;
-      }
-
-      .tabs {
-        display: flex;
-        background: #f8f9fa;
-        border-bottom: 1px solid #dee2e6;
-      }
-
-      .tab {
-        flex: 1;
-        padding: 15px 20px;
-        background: none;
-        border: none;
-        cursor: pointer;
-        font-size: 1rem;
-        font-weight: 500;
-        color: #6c757d;
-        transition: all 0.3s ease;
-      }
-
-      .tab.active {
-        background: white;
-        color: #25d366;
-        border-bottom: 3px solid #25d366;
-      }
-
-      .tab:hover {
-        background: #e9ecef;
-      }
-
-      .content {
-        padding: 30px;
-      }
-
-      .tab-content {
-        display: none;
-      }
-
-      .tab-content.active {
-        display: block;
-      }
-
-      .form-group {
-        margin-bottom: 20px;
-      }
-
-      label {
-        display: block;
-        margin-bottom: 5px;
-        font-weight: 600;
-        color: #333;
-      }
-
-      input,
-      select,
-      textarea {
-        width: 100%;
-        padding: 12px;
-        border: 2px solid #e9ecef;
-        border-radius: 8px;
-        font-size: 1rem;
-        transition: border-color 0.3s ease;
-      }
-
-      input:focus,
-      select:focus,
-      textarea:focus {
-        outline: none;
-        border-color: #25d366;
-      }
-
-      .btn {
-        background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-        color: white;
-        border: none;
-        padding: 12px 24px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 1rem;
-        font-weight: 600;
-        transition: transform 0.2s ease;
-        margin-right: 10px;
-        margin-bottom: 10px;
-      }
-
-      .btn:hover {
-        transform: translateY(-2px);
-      }
-
-      .btn.secondary {
-        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
-      }
-
-      .btn.danger {
-        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-      }
-
-      .card {
-        background: #f8f9fa;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 20px;
-        border-left: 4px solid #25d366;
-      }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 20px;
-      }
-
-      .status {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        text-transform: uppercase;
-      }
-
-      .status.active {
-        background: #d4edda;
-        color: #155724;
-      }
-      .status.paused {
-        background: #fff3cd;
-        color: #856404;
-      }
-      .status.stopped {
-        background: #f8d7da;
-        color: #721c24;
-      }
-
-      .response {
-        margin-top: 20px;
-        padding: 15px;
-        border-radius: 8px;
-        font-family: "Courier New", monospace;
-        font-size: 0.9rem;
-        white-space: pre-wrap;
-        max-height: 300px;
-        overflow-y: auto;
-      }
-
-      .response.success {
-        background: #d4edda;
-        border: 1px solid #c3e6cb;
-        color: #155724;
-      }
-
-      .response.error {
-        background: #f8d7da;
-        border: 1px solid #f5c6cb;
-        color: #721c24;
-      }
-
-      .conversation-step {
-        background: white;
-        border: 1px solid #dee2e6;
-        border-radius: 8px;
-        padding: 15px;
-        margin-bottom: 10px;
-      }
-
-      .conversation-step h4 {
-        color: #25d366;
-        margin-bottom: 10px;
-      }
-
-      .device-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 10px;
-      }
-
-      .device-item {
-        background: #e9ecef;
-        padding: 8px 12px;
-        border-radius: 20px;
-        font-size: 0.9rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-      }
-
-      .device-item:hover {
-        background: #25d366;
-        color: white;
-      }
-
-      .device-item.selected {
-        background: #25d366;
-        color: white;
-      }
-
-      .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 15px;
-        margin-bottom: 20px;
-      }
-
-      .stat-card {
-        background: white;
-        padding: 20px;
-        border-radius: 12px;
-        text-align: center;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      }
-
-      .stat-number {
-        font-size: 2rem;
-        font-weight: bold;
-        color: #25d366;
-      }
-
-      .stat-label {
-        color: #6c757d;
-        font-size: 0.9rem;
-        margin-top: 5px;
-      }
-
-      .loading {
-        text-align: center;
-        padding: 20px;
-        color: #6c757d;
-      }
-
-      .back-to-dashboard {
-        position: absolute;
-        top: 20px;
-        left: 20px;
-        background: rgba(255, 255, 255, 0.2);
-        color: white;
-        padding: 10px 20px;
-        border-radius: 25px;
-        text-decoration: none;
-        font-weight: 500;
-        transition: background 0.3s ease;
-      }
-
-      .back-to-dashboard:hover {
-        background: rgba(255, 255, 255, 0.3);
-        color: white;
-        text-decoration: none;
-      }
-    </style>
-  </head>
-  <body>
-    <a href="/dashboard" class="back-to-dashboard">← Back to Dashboard</a>
-    
-    <div class="container">
-      <div class="header">
-        <h1>🔥 WhatsApp Warmer Service</h1>
-        <p>Cross-Device Conversation Automation & Testing Interface</p>
-      </div>
-
-      <div class="tabs">
-        <button class="tab active" data-tab="campaigns">📊 Campaigns</button>
-        <button class="tab" data-tab="templates">💬 Templates</button>
-        <button class="tab" data-tab="analytics">📈 Analytics</button>
-        <button class="tab" data-tab="devices">📱 Devices</button>
-      </div>
-
-      <div class="content">
-        <!-- Campaigns Tab -->
-        <div id="campaigns" class="tab-content active">
-          <h2>Campaign Management</h2>
-
-          <div class="grid">
-            <div class="card">
-              <h3>Create New Campaign</h3>
-              <div class="form-group">
-                <label for="campaignName">Campaign Name:</label>
-                <input
-                  type="text"
-                  id="campaignName"
-                  placeholder="My Warmer Campaign"
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="campaignDescription">Description:</label>
-                <textarea
-                  id="campaignDescription"
-                  rows="3"
-                  placeholder="Campaign description..."
-                ></textarea>
-              </div>
-
-              <div class="form-group">
-                <label>Selected Devices (click to select):</label>
-                <div id="deviceSelection" class="device-list">
-                  <div class="loading">Loading devices...</div>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label>Daily Message Settings:</label>
-                <div
-                  style="
-                    display: grid;
-                    grid-template-columns: repeat(2, 1fr);
-                    gap: 10px;
-                  "
-                >
-                  <div>
-                    <label>Week 1 (Min-Max):</label>
-                    <input
-                      type="text"
-                      id="week1"
-                      value="3-5"
-                      placeholder="3-5"
-                    />
-                  </div>
-                  <div>
-                    <label>Week 2 (Min-Max):</label>
-                    <input
-                      type="text"
-                      id="week2"
-                      value="5-8"
-                      placeholder="5-8"
-                    />
-                  </div>
-                  <div>
-                    <label>Week 3 (Min-Max):</label>
-                    <input
-                      type="text"
-                      id="week3"
-                      value="8-12"
-                      placeholder="8-12"
-                    />
-                  </div>
-                  <div>
-                    <label>Week 4+ (Min-Max):</label>
-                    <input
-                      type="text"
-                      id="week4"
-                      value="10-15"
-                      placeholder="10-15"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label>Working Hours:</label>
-                <div
-                  style="
-                    display: grid;
-                    grid-template-columns: repeat(2, 1fr);
-                    gap: 10px;
-                  "
-                >
-                  <div>
-                    <label>Start Time:</label>
-                    <input type="time" id="startTime" value="09:00" />
-                  </div>
-                  <div>
-                    <label>End Time:</label>
-                    <input type="time" id="endTime" value="17:00" />
-                  </div>
-                </div>
-              </div>
-
-              <button class="btn" id="createCampaignBtn">
-                Create Campaign
-              </button>
-            </div>
-
-            <div class="card">
-              <h3>Existing Campaigns</h3>
-              <div id="campaignsList">
-                <div class="loading">Loading campaigns...</div>
-              </div>
-              <button class="btn secondary" id="refreshCampaignsBtn">
-                Refresh Campaigns
-              </button>
-            </div>
-          </div>
+<!-- Page Header -->
+<div class="mb-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">WhatsApp Warmer Service</h1>
+            <p class="text-gray-600 mt-2">Cross-Device Conversation Automation & Testing Interface</p>
         </div>
-
-        <!-- Templates Tab -->
-        <div id="templates" class="tab-content">
-          <h2>Conversation Templates</h2>
-
-          <div class="grid">
-            <div class="card">
-              <h3>Create Template</h3>
-              <div class="form-group">
-                <label for="campaignSelect">Select Campaign:</label>
-                <select id="campaignSelect">
-                  <option value="">Select a campaign...</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="templateName">Template Name:</label>
-                <input
-                  type="text"
-                  id="templateName"
-                  placeholder="Morning Greeting"
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="templateCategory">Category:</label>
-                <select id="templateCategory">
-                  <option value="greeting">Greeting</option>
-                  <option value="casual_chat">Casual Chat</option>
-                  <option value="business_talk">Business Talk</option>
-                  <option value="follow_up">Follow Up</option>
-                  <option value="question_answer">Q&A</option>
-                  <option value="sharing_update">Sharing Update</option>
-                  <option value="planning">Planning</option>
-                  <option value="random">Random</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label>Conversation Flow:</label>
-                <div id="conversationSteps">
-                  <div class="conversation-step">
-                    <h4>Step 1</h4>
-                    <textarea
-                      placeholder="Enter message content..."
-                      rows="2"
-                    ></textarea>
-                  </div>
-                </div>
-                <button class="btn secondary" id="addStepBtn">Add Step</button>
-              </div>
-
-              <button class="btn" id="createTemplateBtn">
-                Create Template
-              </button>
+        <div class="flex items-center space-x-2 mt-4 md:mt-0">
+            <div class="text-sm text-gray-500">
+                <i class="fas fa-home mr-1"></i>
+                <a href="/dashboard" class="text-blue-600 hover:text-blue-800">Dashboard</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-700">Warmer Service</span>
             </div>
-
-            <div class="card">
-              <h3>Template Library</h3>
-              <div id="templatesList">
-                <div class="loading">Select a campaign to view templates</div>
-              </div>
-            </div>
-          </div>
         </div>
-
-        <!-- Analytics Tab -->
-        <div id="analytics" class="tab-content">
-          <h2>Campaign Analytics</h2>
-
-          <div class="form-group">
-            <label for="analyticsSelect">Select Campaign:</label>
-            <select id="analyticsSelect">
-              <option value="">Select a campaign...</option>
-            </select>
-          </div>
-
-          <div id="analyticsData">
-            <div class="loading">Select a campaign to view analytics</div>
-          </div>
-        </div>
-
-        <!-- Devices Tab -->
-        <div id="devices" class="tab-content">
-          <h2>Available Devices</h2>
-          <div id="devicesList">
-            <div class="loading">Loading devices...</div>
-          </div>
-          <button class="btn secondary" id="refreshDevicesBtn">
-            Refresh Devices
-          </button>
-        </div>
-
-        <!-- Response Display -->
-        <div id="response" class="response" style="display: none"></div>
-      </div>
     </div>
+</div>
 
-    <script>
-      // Updated API_BASE to use our new API endpoints
-      const API_BASE = "/api/warmer";
-      let selectedDevices = [];
-      let conversationStepCount = 1;
+<!-- Stats Overview -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Active Campaigns -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Active Campaigns</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" id="activeCampaigns">0</p>
+                <p class="text-sm text-red-600 mt-1">
+                    <i class="fas fa-fire mr-1"></i>
+                    Running now
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-red-100 to-red-200 flex items-center justify-center">
+                <i class="fas fa-fire text-2xl text-red-600"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Connected Devices -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Connected Devices</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" id="connectedDevices">0</p>
+                <p class="text-sm text-green-600 mt-1">
+                    <i class="fas fa-check-circle mr-1"></i>
+                    Available
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+                <i class="fas fa-check-circle text-2xl text-green-600"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Messages -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total Messages</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" id="totalMessages">0</p>
+                <p class="text-sm text-blue-600 mt-1">
+                    <i class="fas fa-comment-dots mr-1"></i>
+                    Sent today
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+                <i class="fas fa-comment-dots text-2xl text-blue-600"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Conversations -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Conversations</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" id="totalConversations">0</p>
+                <p class="text-sm text-purple-600 mt-1">
+                    <i class="fas fa-users mr-1"></i>
+                    Active chats
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center">
+                <i class="fas fa-users text-2xl text-purple-600"></i>
+            </div>
+        </div>
+    </div>
+</div>
 
-      // Tab Management
-      function showTab(tabName, targetElement) {
-        // Hide all tab contents
-        document.querySelectorAll(".tab-content").forEach((content) => {
-          content.classList.remove("active");
-        });
-
-        // Remove active class from all tabs
-        document.querySelectorAll(".tab").forEach((tab) => {
-          tab.classList.remove("active");
-        });
-
-        // Show selected tab content
-        document.getElementById(tabName).classList.add("active");
-
-        // Add active class to clicked tab
-        targetElement.classList.add("active");
-
-        // Load data for specific tabs
-        if (tabName === "campaigns") {
-          loadCampaigns();
-          loadDevices();
-        } else if (tabName === "templates") {
-          loadCampaignsForSelect();
-        } else if (tabName === "analytics") {
-          loadCampaignsForAnalytics();
-        } else if (tabName === "devices") {
-          loadDevices();
-        }
-      }
-
-      // Device Management
-      async function loadDevices() {
-        try {
-          // No longer need to get userId manually - it's from authentication
-          const response = await fetch(`${API_BASE}/devices`);
-          const data = await response.json();
-
-          // Debug logging
-          console.log('=== DEVICE LOADING DEBUG ===');
-          console.log('Response status:', response.status);
-          console.log('Full response data:', data);
-          console.log('Data.success:', data.success);
-          console.log('Data.data:', data.data);
-          console.log('Data.data type:', typeof data.data);
-          console.log('Data.data length:', data.data ? data.data.length : 'undefined');
-
-          if (data.success) {
-            displayDevices(data.data);
-          } else {
-            showResponse(`Error loading devices: ${data.error}`, "error");
-          }
-        } catch (error) {
-          console.error('Error in loadDevices:', error);
-          showResponse(`Error loading devices: ${error.message}`, "error");
-        }
-      }
-
-      function displayDevices(devices) {
-        console.log('=== DISPLAY DEVICES DEBUG ===');
-        console.log('Devices parameter:', devices);
-        console.log('Devices type:', typeof devices);
-        console.log('Devices is array:', Array.isArray(devices));
+<!-- Warmer Management -->
+<div class="card p-6 mb-8">
+    <div class="flex items-center mb-6">
+        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+            <i class="fas fa-cogs text-blue-600"></i>
+        </div>
+        <div>
+            <h2 class="text-xl font-semibold text-gray-900">Warmer Management</h2>
+            <p class="text-sm text-gray-600">Manage campaigns, templates, and analytics</p>
+        </div>
+    </div>
+    
+    <!-- Tab Navigation -->
+    <div class="border-b border-gray-200 mb-6">
+        <nav class="flex space-x-1" aria-label="Tabs">
+            <button
+                onclick="switchTab('campaigns')"
+                id="campaigns-tab"
+                class="tab-button active px-4 py-3 font-medium text-sm border-b-2 border-blue-600 text-blue-600 transition-all duration-200"
+            >
+                <i class="fas fa-chart-line mr-2"></i>
+                Campaigns
+            </button>
+            <button
+                onclick="switchTab('templates')"
+                id="templates-tab"
+                class="tab-button px-4 py-3 font-medium text-sm text-gray-500 hover:text-gray-700 transition-all duration-200"
+            >
+                <i class="fas fa-comment-dots mr-2"></i>
+                Templates
+            </button>
+            <button
+                onclick="switchTab('analytics')"
+                id="analytics-tab"
+                class="tab-button px-4 py-3 font-medium text-sm text-gray-500 hover:text-gray-700 transition-all duration-200"
+            >
+                <i class="fas fa-chart-bar mr-2"></i>
+                Analytics
+            </button>
+            <button
+                onclick="switchTab('devices')"
+                id="devices-tab"
+                class="tab-button px-4 py-3 font-medium text-sm text-gray-500 hover:text-gray-700 transition-all duration-200"
+            >
+                <i class="fas fa-mobile-alt mr-2"></i>
+                Devices
+            </button>
+        </nav>
+    </div>
+    
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Campaigns Tab -->
+        <div id="campaigns-content" class="tab-pane active">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Create New Campaign -->
+                <div class="card border border-gray-200">
+                    <div class="p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-lg">
+                        <h3 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-plus-circle mr-2"></i>
+                            Create New Campaign
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <!-- Campaign Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-tag mr-2 text-gray-500"></i>
+                                    Campaign Name *
+                                </label>
+                                <input
+                                    type="text"
+                                    id="campaignName"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                    placeholder="My Warmer Campaign"
+                                >
+                            </div>
+                            
+                            <!-- Description -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-align-left mr-2 text-gray-500"></i>
+                                    Description
+                                </label>
+                                <textarea
+                                    id="campaignDescription"
+                                    rows="3"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                    placeholder="Campaign description..."
+                                ></textarea>
+                            </div>
+                            
+                            <!-- Selected Devices -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-mobile-alt mr-2 text-gray-500"></i>
+                                    Selected Devices *
+                                </label>
+                                <div id="deviceSelection" class="space-y-2">
+                                    <div class="text-gray-500 italic">Loading devices...</div>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">Select at least 3 devices for optimal performance</p>
+                            </div>
+                            
+                            <!-- Daily Message Settings -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-calendar-alt mr-2 text-gray-500"></i>
+                                    Daily Message Settings
+                                </label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Week 1 (Min-Max)</label>
+                                        <input
+                                            type="text"
+                                            id="week1"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                            value="3-5"
+                                            placeholder="3-5"
+                                        >
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Week 2 (Min-Max)</label>
+                                        <input
+                                            type="text"
+                                            id="week2"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                            value="5-8"
+                                            placeholder="5-8"
+                                        >
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Week 3 (Min-Max)</label>
+                                        <input
+                                            type="text"
+                                            id="week3"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                            value="8-12"
+                                            placeholder="8-12"
+                                        >
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Week 4+ (Min-Max)</label>
+                                        <input
+                                            type="text"
+                                            id="week4"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                            value="10-15"
+                                            placeholder="10-15"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Working Hours -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-clock mr-2 text-gray-500"></i>
+                                    Working Hours
+                                </label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Start Time</label>
+                                        <input
+                                            type="time"
+                                            id="startTime"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                            value="09:00"
+                                        >
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">End Time</label>
+                                        <input
+                                            type="time"
+                                            id="endTime"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                            value="17:00"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Create Button -->
+                            <button
+                                id="createCampaignBtn"
+                                class="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center"
+                            >
+                                <i class="fas fa-plus-circle mr-2"></i>
+                                Create Campaign
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Existing Campaigns -->
+                <div class="card border border-gray-200">
+                    <div class="p-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-t-lg">
+                        <h3 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-list mr-2"></i>
+                            Existing Campaigns
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <div id="campaignsList" class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                            <div class="text-center py-10">
+                                <div class="inline-block p-8 rounded-full bg-gray-100 mb-4">
+                                    <i class="fas fa-chart-line text-3xl text-gray-400"></i>
+                                </div>
+                                <h3 class="text-lg font-medium text-gray-900 mb-2">No campaigns yet</h3>
+                                <p class="text-gray-600">Create your first campaign to get started</p>
+                            </div>
+                        </div>
+                        
+                        <button
+                            id="refreshCampaignsBtn"
+                            class="w-full mt-4 py-2 px-4 border border-gray-300 hover:border-blue-300 rounded-lg text-gray-700 hover:text-blue-700 font-medium transition-all duration-200 flex items-center justify-center"
+                        >
+                            <i class="fas fa-sync-alt mr-2"></i>
+                            Refresh Campaigns
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
         
-        const deviceSelection = document.getElementById("deviceSelection");
-        const devicesList = document.getElementById("devicesList");
+        <!-- Templates Tab -->
+        <div id="templates-content" class="tab-pane hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Create Template -->
+                <div class="card border border-gray-200">
+                    <div class="p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-lg">
+                        <h3 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-plus-circle mr-2"></i>
+                            Create Template
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <!-- Campaign Selection -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-list mr-2 text-gray-500"></i>
+                                    Select Campaign *
+                                </label>
+                                <select
+                                    id="campaignSelect"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                >
+                                    <option value="">Select a campaign...</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Template Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-tag mr-2 text-gray-500"></i>
+                                    Template Name *
+                                </label>
+                                <input
+                                    type="text"
+                                    id="templateName"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                    placeholder="Morning Greeting"
+                                >
+                            </div>
+                            
+                            <!-- Category -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-folder mr-2 text-gray-500"></i>
+                                    Category
+                                </label>
+                                <select
+                                    id="templateCategory"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                >
+                                    <option value="greeting">Greeting</option>
+                                    <option value="casual_chat">Casual Chat</option>
+                                    <option value="business_talk">Business Talk</option>
+                                    <option value="follow_up">Follow Up</option>
+                                    <option value="question_answer">Q&A</option>
+                                    <option value="sharing_update">Sharing Update</option>
+                                    <option value="planning">Planning</option>
+                                    <option value="random">Random</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Conversation Flow -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-comments mr-2 text-gray-500"></i>
+                                    Conversation Flow
+                                </label>
+                                <div id="conversationSteps" class="space-y-3">
+                                    <div class="conversation-step p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                        <label class="block text-xs font-medium text-gray-700 mb-2">Step 1</label>
+                                        <textarea
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                            rows="2"
+                                            placeholder="Enter message content..."
+                                        ></textarea>
+                                    </div>
+                                </div>
+                                <button
+                                    id="addStepBtn"
+                                    class="mt-2 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-all duration-200 flex items-center"
+                                >
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Add Step
+                                </button>
+                            </div>
+                            
+                            <!-- Create Template Button -->
+                            <button
+                                id="createTemplateBtn"
+                                class="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center"
+                            >
+                                <i class="fas fa-check-circle mr-2"></i>
+                                Create Template
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Template Library -->
+                <div class="card border border-gray-200">
+                    <div class="p-4 bg-gradient-to-r from-yellow-500 to-yellow-600 text-white rounded-t-lg">
+                        <h3 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-book mr-2"></i>
+                            Template Library
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <div id="templatesList" class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                            <div class="text-center py-10">
+                                <div class="inline-block p-8 rounded-full bg-gray-100 mb-4">
+                                    <i class="fas fa-comment-dots text-3xl text-gray-400"></i>
+                                </div>
+                                <h3 class="text-lg font-medium text-gray-900 mb-2">Select a campaign</h3>
+                                <p class="text-gray-600">Select a campaign to view templates</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analytics Tab -->
+        <div id="analytics-content" class="tab-pane hidden">
+            <div class="card border border-gray-200">
+                <div class="p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-lg">
+                    <h3 class="text-lg font-semibold flex items-center">
+                        <i class="fas fa-chart-bar mr-2"></i>
+                        Campaign Analytics
+                    </h3>
+                </div>
+                <div class="p-6">
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-list mr-2 text-gray-500"></i>
+                            Select Campaign
+                        </label>
+                        <select
+                            id="analyticsSelect"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                        >
+                            <option value="">Select a campaign...</option>
+                        </select>
+                    </div>
+                    
+                    <div id="analyticsData" class="space-y-6">
+                        <div class="text-center py-10">
+                            <div class="inline-block p-8 rounded-full bg-gray-100 mb-4">
+                                <i class="fas fa-chart-bar text-3xl text-gray-400"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">Select a campaign</h3>
+                            <p class="text-gray-600">Select a campaign to view analytics</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Devices Tab -->
+        <div id="devices-content" class="tab-pane hidden">
+            <div class="card border border-gray-200">
+                <div class="p-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-t-lg">
+                    <h3 class="text-lg font-semibold flex items-center">
+                        <i class="fas fa-mobile-alt mr-2"></i>
+                        Available Devices
+                    </h3>
+                </div>
+                <div class="p-6">
+                    <div id="devicesList" class="space-y-4">
+                        <div class="text-center py-10">
+                            <div class="inline-block p-8 rounded-full bg-gray-100 mb-4">
+                                <i class="fas fa-mobile-alt text-3xl text-gray-400"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">Loading devices...</h3>
+                            <p class="text-gray-600">Please wait while we load your devices</p>
+                        </div>
+                    </div>
+                    
+                    <button
+                        id="refreshDevicesBtn"
+                        class="w-full mt-4 py-2 px-4 border border-gray-300 hover:border-blue-300 rounded-lg text-gray-700 hover:text-blue-700 font-medium transition-all duration-200 flex items-center justify-center"
+                    >
+                        <i class="fas fa-sync-alt mr-2"></i>
+                        Refresh Devices
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Response Display -->
+    <div id="response" class="mt-4 hidden"></div>
+</div>
 
-        if (!devices || !Array.isArray(devices)) {
-          console.error('Devices is not an array:', devices);
-          deviceSelection.innerHTML = '<div class="loading">Invalid device data format</div>';
-          devicesList.innerHTML = '<div class="loading">Invalid device data format</div>';
-          return;
+<!-- Custom Styles -->
+<style>
+/* Card Styles */
+.card {
+    background: white;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+}
+
+/* Tab Navigation */
+.tab-button {
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.tab-button:hover:not(.active) {
+    color: #3b82f6;
+    border-bottom-color: #93c5fd;
+}
+
+.tab-button.active {
+    background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+    border-radius: 8px 8px 0 0;
+}
+
+/* Device Item */
+.device-item {
+    display: inline-flex;
+    align-items: center;
+    background: #f3f4f6;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid #d1d5db;
+    margin: 0.25rem;
+}
+
+.device-item:hover {
+    background: #10b981;
+    color: white;
+    border-color: #10b981;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1), 0 2px 4px -1px rgba(16, 185, 129, 0.06);
+}
+
+.device-item.selected {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+    color: white;
+    border-color: #10b981;
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1), 0 2px 4px -1px rgba(16, 185, 129, 0.06);
+}
+
+/* Status Badge */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.status-badge.active {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.status-badge.paused {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.status-badge.stopped {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Campaign Card */
+.campaign-card {
+    border-left: 4px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.campaign-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.campaign-card.active {
+    border-left-color: #10b981;
+    background: linear-gradient(135deg, #f0fdf4 0%, #f0f9ff 100%);
+}
+
+.campaign-card.paused {
+    border-left-color: #f59e0b;
+    background: linear-gradient(135deg, #fffbeb 0%, #f0f9ff 100%);
+}
+
+/* Conversation Step */
+.conversation-step {
+    transition: all 0.2s ease;
+}
+
+.conversation-step:hover {
+    background: #f9fafb;
+    border-color: #93c5fd;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.stat-card-mini {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    border: 1px solid #e5e7eb;
+    transition: all 0.2s ease;
+}
+
+.stat-card-mini:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-label {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* Button Groups */
+.btn-group-campaign {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.btn-group-campaign .btn {
+    flex: 1;
+    min-width: 80px;
+    text-align: center;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+}
+
+/* Notification */
+.notification {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 9999;
+    min-width: 300px;
+    max-width: 400px;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.notification.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+</style>
+
+<!-- JavaScript -->
+<script>
+// Updated API_BASE to use our new API endpoints
+const API_BASE = "/api/warmer";
+let selectedDevices = [];
+let conversationStepCount = 1;
+
+// Tab Management
+function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active', 'border-blue-600', 'text-blue-600');
+        btn.classList.add('text-gray-500');
+    });
+    
+    const activeTab = document.getElementById(`${tabName}-tab`);
+    activeTab.classList.remove('text-gray-500');
+    activeTab.classList.add('active', 'border-blue-600', 'text-blue-600');
+    
+    // Hide all tab content
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.add('hidden');
+        pane.classList.remove('active');
+    });
+    
+    // Show selected tab content
+    const activeContent = document.getElementById(`${tabName}-content`);
+    activeContent.classList.remove('hidden');
+    activeContent.classList.add('active');
+    
+    // Load data for specific tabs
+    if (tabName === "campaigns") {
+        loadCampaigns();
+        loadDevices();
+    } else if (tabName === "templates") {
+        loadCampaignsForSelect();
+    } else if (tabName === "analytics") {
+        loadCampaignsForAnalytics();
+    } else if (tabName === "devices") {
+        loadDevices();
+    }
+}
+
+// Device Management
+async function loadDevices() {
+    try {
+        const response = await fetch(`${API_BASE}/devices`);
+        const data = await response.json();
+
+        if (data.success) {
+            displayDevices(data.data);
+        } else {
+            showResponse(`Error loading devices: ${data.error}`, "error");
         }
+    } catch (error) {
+        console.error('Error in loadDevices:', error);
+        showResponse(`Error loading devices: ${error.message}`, "error");
+    }
+}
 
-        if (devices.length === 0) {
-          console.log('No devices found in array');
-          deviceSelection.innerHTML =
-            '<div class="loading">No devices found</div>';
-          devicesList.innerHTML = '<div class="loading">No devices found</div>';
-          return;
-        }
+function displayDevices(devices) {
+    const deviceSelection = document.getElementById("deviceSelection");
+    const devicesList = document.getElementById("devicesList");
 
-        console.log('Processing', devices.length, 'devices');
-        console.log('First device structure:', devices[0]);
+    if (!devices || !Array.isArray(devices)) {
+        deviceSelection.innerHTML = '<div class="text-gray-500 italic">Invalid device data format</div>';
+        devicesList.innerHTML = '<div class="text-gray-500 italic">Invalid device data format</div>';
+        return;
+    }
 
-        // For device selection - handle different field names
-        deviceSelection.innerHTML = devices
-          .map(
-            (device) => {
-              // Handle different possible field names from API
-              const sessionId = device.sessionId || device.id || device.session_id || device.deviceId || 'unknown';
-              const alias = device.alias || device.name || device.device_name || sessionId;
-              const status = device.status || device.state || 'unknown';
-              
-              console.log('Device mapping:', { sessionId, alias, status, original: device });
-              
-              return `
+    if (devices.length === 0) {
+        deviceSelection.innerHTML = '<div class="text-gray-500 italic">No devices found</div>';
+        devicesList.innerHTML = `
+            <div class="text-center py-10">
+                <div class="inline-block p-8 rounded-full bg-gray-100 mb-4">
+                    <i class="fas fa-mobile-alt text-3xl text-gray-400"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No devices found</h3>
+                <p class="text-gray-600">Connect some WhatsApp devices first</p>
+            </div>
+        `;
+        return;
+    }
+
+    // For device selection
+    deviceSelection.innerHTML = devices
+        .map((device) => {
+            const sessionId = device.sessionId || device.id || device.session_id || device.deviceId || 'unknown';
+            const alias = device.alias || device.name || device.device_name || sessionId;
+            const status = device.status || device.state || 'unknown';
+            
+            return `
                 <div class="device-item ${
-                  selectedDevices.includes(sessionId) ? "selected" : ""
+                    selectedDevices.includes(sessionId) ? "selected" : ""
                 }" 
                      data-device-id="${sessionId}">
-                    ${alias} 
-                    <span class="status ${status}">${status}</span>
+                    <i class="fas fa-mobile-alt mr-2"></i>
+                    ${alias}
+                    <span class="status-badge ${status} ml-2">${status}</span>
                 </div>
-              `;
-            }
-          )
-          .join("");
+            `;
+        })
+        .join("");
 
-        // Add event listeners to device items
-        deviceSelection.querySelectorAll(".device-item").forEach((item) => {
-          item.addEventListener("click", function () {
+    // Add event listeners to device items
+    deviceSelection.querySelectorAll(".device-item").forEach((item) => {
+        item.addEventListener("click", function () {
             toggleDevice(this.dataset.deviceId);
-          });
         });
+    });
 
-        // For devices list - handle different field names
-        devicesList.innerHTML = devices
-          .map(
-            (device) => {
-              const sessionId = device.sessionId || device.id || device.session_id || device.deviceId || 'unknown';
-              const alias = device.alias || device.name || device.device_name || sessionId;
-              const status = device.status || device.state || 'unknown';
-              const phoneNumber = device.phoneNumber || device.phone_number || device.phone || "Not set";
-              const lastConnection = device.lastConnection || device.last_connection || device.lastSeen || null;
-              
-              return `
-                <div class="card">
-                    <h4>${alias}</h4>
-                    <p><strong>Status:</strong> <span class="status ${status}">${status}</span></p>
-                    <p><strong>Phone:</strong> ${phoneNumber}</p>
-                    <p><strong>Last Connection:</strong> ${
-                      lastConnection
-                        ? new Date(lastConnection).toLocaleString()
-                        : "Never"
-                    }</p>
-                    <p><strong>Session ID:</strong> ${sessionId}</p>
+    // For devices list
+    devicesList.innerHTML = devices
+        .map((device) => {
+            const sessionId = device.sessionId || device.id || device.session_id || device.deviceId || 'unknown';
+            const alias = device.alias || device.name || device.device_name || sessionId;
+            const status = device.status || device.state || 'unknown';
+            const phoneNumber = device.phoneNumber || device.phone_number || device.phone || "Not set";
+            const lastConnection = device.lastConnection || device.last_connection || device.lastSeen || null;
+            
+            return `
+                <div class="campaign-card p-4 bg-white rounded-lg border border-gray-200">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-mobile-alt text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">${alias}</h4>
+                                    <div class="flex items-center mt-1">
+                                        <span class="status-badge ${status}">${status}</span>
+                                        <span class="text-sm text-gray-500 ml-3">
+                                            <i class="fas fa-phone mr-1"></i>${phoneNumber}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                                <div class="text-sm">
+                                    <span class="text-gray-600">Session ID:</span>
+                                    <span class="font-medium text-gray-900 ml-2 truncate">${sessionId}</span>
+                                </div>
+                                <div class="text-sm">
+                                    <span class="text-gray-600">Last Connection:</span>
+                                    <span class="font-medium text-gray-900 ml-2">
+                                        ${lastConnection ? new Date(lastConnection).toLocaleString() : "Never"}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-              `;
-            }
-          )
-          .join("");
-      }
+            `;
+        })
+        .join("");
+}
 
-      function toggleDevice(sessionId) {
-        if (selectedDevices.includes(sessionId)) {
-          selectedDevices = selectedDevices.filter((id) => id !== sessionId);
-        } else {
-          selectedDevices.push(sessionId);
-        }
+function toggleDevice(sessionId) {
+    if (selectedDevices.includes(sessionId)) {
+        selectedDevices = selectedDevices.filter((id) => id !== sessionId);
+    } else {
+        selectedDevices.push(sessionId);
+    }
 
-        // Update display
-        document.querySelectorAll(".device-item").forEach((item) => {
-          const deviceId = item.dataset.deviceId;
-          if (deviceId === sessionId) {
+    // Update display
+    document.querySelectorAll(".device-item").forEach((item) => {
+        const deviceId = item.dataset.deviceId;
+        if (deviceId === sessionId) {
             item.classList.toggle("selected");
-          }
-        });
-      }
+        }
+    });
+}
 
-      // Campaign Management
-      async function createCampaign() {
-        try {
-          if (selectedDevices.length < 3) {
+// Campaign Management
+async function createCampaign() {
+    try {
+        if (selectedDevices.length < 3) {
             showResponse("Please select at least 3 devices", "error");
             return;
-          }
+        }
 
-          const campaignData = {
+        const campaignData = {
             name: document.getElementById("campaignName").value,
             description: document.getElementById("campaignDescription").value,
             selectedDevices: selectedDevices,
             dailyMessageSettings: {
-              day1_7: parseRange(document.getElementById("week1").value),
-              day8_14: parseRange(document.getElementById("week2").value),
-              day15_21: parseRange(document.getElementById("week3").value),
-              day22_plus: parseRange(document.getElementById("week4").value),
+                day1_7: parseRange(document.getElementById("week1").value),
+                day8_14: parseRange(document.getElementById("week2").value),
+                day15_21: parseRange(document.getElementById("week3").value),
+                day22_plus: parseRange(document.getElementById("week4").value),
             },
             timingSettings: {
-              workingHours: {
-                start: document.getElementById("startTime").value,
-                end: document.getElementById("endTime").value,
-              },
-              timezone: "<%= process.env.TIMEZONE || 'Asia/Jakarta' %>",
-              intervalMinutes: { min: 30, max: 180 },
-              pauseDays: [0, 6], // Weekend pause
+                workingHours: {
+                    start: document.getElementById("startTime").value,
+                    end: document.getElementById("endTime").value,
+                },
+                timezone: "<%= process.env.TIMEZONE || 'Asia/Jakarta' %>",
+                intervalMinutes: { min: 30, max: 180 },
+                pauseDays: [0, 6], // Weekend pause
             },
-          };
+        };
 
-          console.log('=== CREATE CAMPAIGN FRONTEND DEBUG ===');
-          console.log('Campaign data to be sent:', campaignData);
-          console.log('Selected devices:', selectedDevices);
-          console.log('Request URL:', `${API_BASE}/campaigns`);
-
-          const response = await fetch(`${API_BASE}/campaigns`, {
+        const response = await fetch(`${API_BASE}/campaigns`, {
             method: "POST",
             headers: { 
-              "Content-Type": "application/json",
-              "Accept": "*/*",
-              "Accept-Language": "en-GB,en;q=0.9,ar;q=0.8,id;q=0.7,en-US;q=0.6,ms;q=0.5",
-              "DNT": "1"
+                "Content-Type": "application/json",
+                "Accept": "*/*",
+                "Accept-Language": "en-GB,en;q=0.9,ar;q=0.8,id;q=0.7,en-US;q=0.6,ms;q=0.5",
+                "DNT": "1"
             },
             body: JSON.stringify(campaignData),
-          });
+        });
 
-          const data = await response.json();
-          showResponse(
-            JSON.stringify(data, null, 2),
+        const data = await response.json();
+        showResponse(
+            data.message || JSON.stringify(data, null, 2),
             data.success ? "success" : "error"
-          );
+        );
 
-          if (data.success) {
+        if (data.success) {
             loadCampaigns();
             // Clear form
             document.getElementById("campaignName").value = "";
             document.getElementById("campaignDescription").value = "";
             selectedDevices = [];
             loadDevices();
-          }
-        } catch (error) {
-          showResponse(`Error creating campaign: ${error.message}`, "error");
         }
-      }
+    } catch (error) {
+        showResponse(`Error creating campaign: ${error.message}`, "error");
+    }
+}
 
-      function parseRange(rangeStr) {
-        const [min, max] = rangeStr.split("-").map((n) => parseInt(n.trim()));
-        return { min, max };
-      }
+function parseRange(rangeStr) {
+    const [min, max] = rangeStr.split("-").map((n) => parseInt(n.trim()));
+    return { min, max };
+}
 
-      async function loadCampaigns() {
-        try {
-          const response = await fetch(`${API_BASE}/campaigns`);
-          const data = await response.json();
+async function loadCampaigns() {
+    try {
+        const response = await fetch(`${API_BASE}/campaigns`);
+        const data = await response.json();
 
-          // Debug logging
-          console.log('=== CAMPAIGN LOADING DEBUG ===');
-          console.log('Response status:', response.status);
-          console.log('Full response data:', data);
-          console.log('Data.success:', data.success);
-          console.log('Data.data:', data.data);
-          console.log('Data.data type:', typeof data.data);
-          console.log('Data.data is array:', Array.isArray(data.data));
-          console.log('Data.data length:', data.data ? data.data.length : 'undefined');
-
-          if (data.success) {
+        if (data.success) {
             displayCampaigns(data.data);
-          } else {
+        } else {
             showResponse(`Error loading campaigns: ${data.error}`, "error");
-          }
-        } catch (error) {
-          console.error('Error in loadCampaigns:', error);
-          showResponse(`Error loading campaigns: ${error.message}`, "error");
         }
-      }
+    } catch (error) {
+        console.error('Error in loadCampaigns:', error);
+        showResponse(`Error loading campaigns: ${error.message}`, "error");
+    }
+}
 
-      function displayCampaigns(campaigns) {
-        console.log('=== DISPLAY CAMPAIGNS DEBUG ===');
-        console.log('Campaigns parameter:', campaigns);
-        console.log('Campaigns type:', typeof campaigns);
-        console.log('Campaigns is array:', Array.isArray(campaigns));
-        
-        const campaignsList = document.getElementById("campaignsList");
+function displayCampaigns(campaigns) {
+    const campaignsList = document.getElementById("campaignsList");
 
-        if (!campaigns || !Array.isArray(campaigns)) {
-          console.error('Campaigns is not an array:', campaigns);
-          campaignsList.innerHTML = '<div class="loading">Invalid campaign data format</div>';
-          return;
-        }
+    if (!campaigns || !Array.isArray(campaigns)) {
+        campaignsList.innerHTML = '<div class="text-gray-500 italic">Invalid campaign data format</div>';
+        return;
+    }
 
-        if (campaigns.length === 0) {
-          console.log('No campaigns found in array');
-          campaignsList.innerHTML =
-            '<div class="loading">No campaigns found</div>';
-          return;
-        }
+    if (campaigns.length === 0) {
+        campaignsList.innerHTML = `
+            <div class="text-center py-10">
+                <div class="inline-block p-8 rounded-full bg-gray-100 mb-4">
+                    <i class="fas fa-chart-line text-3xl text-gray-400"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No campaigns yet</h3>
+                <p class="text-gray-600">Create your first campaign to get started</p>
+            </div>
+        `;
+        return;
+    }
 
-        console.log('Processing', campaigns.length, 'campaigns');
-        console.log('First campaign structure:', campaigns[0]);
-
-        campaignsList.innerHTML = campaigns
-          .map(
-            (campaign, index) => {
-              // Debug log each campaign
-              console.log(`Campaign ${index}:`, campaign);
-              
-              // Handle different possible field names from API
-              const id = campaign.id || campaign.campaignId || campaign._id || 'unknown';
-              const name = campaign.name || campaign.campaignName || campaign.title || 'Unnamed Campaign';
-              const description = campaign.description || campaign.desc || "No description";
-              const status = campaign.status || campaign.state || 'unknown';
-              const selectedDevices = campaign.selectedDevices || campaign.devices || [];
-              const totalMessagesSent = campaign.totalMessagesSent || campaign.messagesSent || campaign.messages_sent || 0;
-              const totalConversations = campaign.totalConversations || campaign.conversations || campaign.conversation_count || 0;
-              
-              console.log(`Campaign ${index} mapped:`, { id, name, description, status, selectedDevices, totalMessagesSent, totalConversations });
-              
-              return `
-                <div class="card">
-                    <h4>${name}</h4>
-                    <p>${description}</p>
-                    <p><strong>Status:</strong> <span class="status ${status}">${status}</span></p>
-                    <p><strong>Devices:</strong> ${selectedDevices.length || 0}</p>
-                    <p><strong>Messages Sent:</strong> ${totalMessagesSent}</p>
-                    <p><strong>Conversations:</strong> ${totalConversations}</p>
-                    <div style="margin-top: 10px;">
-                        ${
-                          status === "active"
-                            ? `<button class="btn secondary" data-action="pause" data-campaign-id="${id}">Pause</button>`
-                            : status === "paused"
-                            ? `<button class="btn" data-action="resume" data-campaign-id="${id}">Resume</button>`
-                            : ""
-                        }
-                        <button class="btn danger" data-action="stop" data-campaign-id="${id}">Stop</button>
-                        <button class="btn secondary" data-action="stats" data-campaign-id="${id}">View Stats</button>
+    campaignsList.innerHTML = campaigns
+        .map((campaign, index) => {
+            const id = campaign.id || campaign.campaignId || campaign._id || 'unknown';
+            const name = campaign.name || campaign.campaignName || campaign.title || 'Unnamed Campaign';
+            const description = campaign.description || campaign.desc || "No description";
+            const status = campaign.status || campaign.state || 'unknown';
+            const selectedDevices = campaign.selectedDevices || campaign.devices || [];
+            const totalMessagesSent = campaign.totalMessagesSent || campaign.messagesSent || campaign.messages_sent || 0;
+            const totalConversations = campaign.totalConversations || campaign.conversations || campaign.conversation_count || 0;
+            
+            return `
+                <div class="campaign-card ${status} p-4 bg-white rounded-lg border border-gray-200">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-chart-line text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">${name}</h4>
+                                    <p class="text-sm text-gray-600 mt-1">${description}</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="status-badge ${status}">${status}</span>
+                                        <span class="text-sm text-gray-500 ml-3">
+                                            <i class="fas fa-mobile-alt mr-1"></i>${selectedDevices.length || 0} devices
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-blue-600">${totalMessagesSent}</div>
+                                    <div class="text-xs text-gray-600">Messages Sent</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-600">${totalConversations}</div>
+                                    <div class="text-xs text-gray-600">Conversations</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-purple-600">${selectedDevices.length || 0}</div>
+                                    <div class="text-xs text-gray-600">Devices</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-yellow-600">0</div>
+                                    <div class="text-xs text-gray-600">Active Now</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-2 mt-4 btn-group-campaign">
+                        ${status === "active" ? `
+                            <button 
+                                onclick="pauseCampaign('${id}')"
+                                class="px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 text-sm font-medium rounded-lg transition-colors flex items-center"
+                            >
+                                <i class="fas fa-pause mr-2"></i>
+                                Pause
+                            </button>
+                        ` : status === "paused" ? `
+                            <button 
+                                onclick="resumeCampaign('${id}')"
+                                class="px-3 py-1.5 bg-green-100 hover:bg-green-200 text-green-800 text-sm font-medium rounded-lg transition-colors flex items-center"
+                            >
+                                <i class="fas fa-play mr-2"></i>
+                                Resume
+                            </button>
+                        ` : ''}
+                        <button 
+                            onclick="stopCampaign('${id}')"
+                            class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-800 text-sm font-medium rounded-lg transition-colors flex items-center"
+                        >
+                            <i class="fas fa-stop mr-2"></i>
+                            Stop
+                        </button>
+                        <button 
+                            onclick="viewCampaignStats('${id}')"
+                            class="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-800 text-sm font-medium rounded-lg transition-colors flex items-center"
+                        >
+                            <i class="fas fa-chart-bar mr-2"></i>
+                            Stats
+                        </button>
                     </div>
                 </div>
             `;
-            }
-          )
-          .join("");
+        })
+        .join("");
+}
 
-        // Add event delegation for campaign buttons
-        campaignsList.addEventListener("click", function (e) {
-          if (e.target.dataset.action) {
-            const campaignId = e.target.dataset.campaignId;
-            const action = e.target.dataset.action;
-
-            if (action === "pause") {
-              pauseCampaign(campaignId);
-            } else if (action === "resume") {
-              resumeCampaign(campaignId);
-            } else if (action === "stop") {
-              stopCampaign(campaignId);
-            } else if (action === "stats") {
-              viewCampaignStats(campaignId);
-            }
-          }
+async function pauseCampaign(campaignId) {
+    try {
+        const response = await fetch(`${API_BASE}/campaigns/${campaignId}/pause`, {
+            method: "POST",
         });
-      }
-
-      async function pauseCampaign(campaignId) {
-        try {
-          const response = await fetch(`${API_BASE}/campaigns/${campaignId}/pause`, {
-            method: "POST",
-          });
-          const data = await response.json();
-          showResponse(
-            JSON.stringify(data, null, 2),
+        const data = await response.json();
+        showResponse(
+            data.message || JSON.stringify(data, null, 2),
             data.success ? "success" : "error"
-          );
-          if (data.success) loadCampaigns();
-        } catch (error) {
-          showResponse(`Error pausing campaign: ${error.message}`, "error");
-        }
-      }
+        );
+        if (data.success) loadCampaigns();
+    } catch (error) {
+        showResponse(`Error pausing campaign: ${error.message}`, "error");
+    }
+}
 
-      async function resumeCampaign(campaignId) {
-        try {
-          const response = await fetch(`${API_BASE}/campaigns/${campaignId}/resume`, {
+async function resumeCampaign(campaignId) {
+    try {
+        const response = await fetch(`${API_BASE}/campaigns/${campaignId}/resume`, {
             method: "POST",
-          });
-          const data = await response.json();
-          showResponse(
-            JSON.stringify(data, null, 2),
+        });
+        const data = await response.json();
+        showResponse(
+            data.message || JSON.stringify(data, null, 2),
             data.success ? "success" : "error"
-          );
-          if (data.success) loadCampaigns();
-        } catch (error) {
-          showResponse(`Error resuming campaign: ${error.message}`, "error");
-        }
-      }
+        );
+        if (data.success) loadCampaigns();
+    } catch (error) {
+        showResponse(`Error resuming campaign: ${error.message}`, "error");
+    }
+}
 
-      async function stopCampaign(campaignId) {
-        if (!confirm("Are you sure you want to stop this campaign?")) return;
+async function stopCampaign(campaignId) {
+    if (!confirm("Are you sure you want to stop this campaign? This action cannot be undone.")) return;
 
-        try {
-          const response = await fetch(`${API_BASE}/campaigns/${campaignId}/stop`, {
+    try {
+        const response = await fetch(`${API_BASE}/campaigns/${campaignId}/stop`, {
             method: "POST",
-          });
-          const data = await response.json();
-          showResponse(
-            JSON.stringify(data, null, 2),
+        });
+        const data = await response.json();
+        showResponse(
+            data.message || JSON.stringify(data, null, 2),
             data.success ? "success" : "error"
-          );
-          if (data.success) loadCampaigns();
-        } catch (error) {
-          showResponse(`Error stopping campaign: ${error.message}`, "error");
-        }
-      }
+        );
+        if (data.success) loadCampaigns();
+    } catch (error) {
+        showResponse(`Error stopping campaign: ${error.message}`, "error");
+    }
+}
 
-      // Template Management
-      async function loadCampaignsForSelect() {
-        try {
-          const response = await fetch(`${API_BASE}/campaigns`);
-          const data = await response.json();
+// Template Management
+async function loadCampaignsForSelect() {
+    try {
+        const response = await fetch(`${API_BASE}/campaigns`);
+        const data = await response.json();
 
-          console.log('=== CAMPAIGNS FOR SELECT DEBUG ===');
-          console.log('Response data:', data);
-          console.log('Data.data:', data.data);
-
-          if (data.success) {
+        if (data.success) {
             const campaignSelect = document.getElementById("campaignSelect");
             const campaigns = data.data || [];
             campaignSelect.innerHTML =
-              '<option value="">Select a campaign...</option>' +
-              campaigns
-                .map(
-                  (campaign) => {
-                    const id = campaign.id || campaign.campaignId || campaign._id || 'unknown';
-                    const name = campaign.name || campaign.campaignName || campaign.title || 'Unnamed Campaign';
-                    return `<option value="${id}">${name}</option>`;
-                  }
-                )
-                .join("");
-          }
-        } catch (error) {
-          console.error("Error loading campaigns for select:", error);
+                '<option value="">Select a campaign...</option>' +
+                campaigns
+                    .map((campaign) => {
+                        const id = campaign.id || campaign.campaignId || campaign._id || 'unknown';
+                        const name = campaign.name || campaign.campaignName || campaign.title || 'Unnamed Campaign';
+                        return `<option value="${id}">${name}</option>`;
+                    })
+                    .join("");
         }
-      }
+    } catch (error) {
+        console.error("Error loading campaigns for select:", error);
+    }
+}
 
-      function addConversationStep() {
-        conversationStepCount++;
-        const stepsContainer = document.getElementById("conversationSteps");
-        const newStep = document.createElement("div");
-        newStep.className = "conversation-step";
-        newStep.innerHTML = `
-                <h4>Step ${conversationStepCount}</h4>
-                <textarea placeholder="Enter message content..." rows="2"></textarea>
-                <button class="btn danger remove-step-btn" style="margin-top: 10px;">Remove</button>
-            `;
-        stepsContainer.appendChild(newStep);
+function addConversationStep() {
+    conversationStepCount++;
+    const stepsContainer = document.getElementById("conversationSteps");
+    const newStep = document.createElement("div");
+    newStep.className = "conversation-step p-4 bg-gray-50 rounded-lg border border-gray-200";
+    newStep.innerHTML = `
+        <div class="flex justify-between items-center mb-2">
+            <label class="block text-xs font-medium text-gray-700">Step ${conversationStepCount}</label>
+            <button 
+                onclick="this.parentElement.parentElement.remove()" 
+                class="px-2 py-1 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded transition-colors flex items-center"
+            >
+                <i class="fas fa-trash mr-1"></i>
+                Remove
+            </button>
+        </div>
+        <textarea
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+            rows="2"
+            placeholder="Enter message content..."
+        ></textarea>
+    `;
+    stepsContainer.appendChild(newStep);
+}
 
-        // Add event listener to the new remove button
-        newStep
-          .querySelector(".remove-step-btn")
-          .addEventListener("click", function () {
-            newStep.remove();
-          });
-      }
+async function createTemplate() {
+    try {
+        const campaignId = document.getElementById("campaignSelect").value;
 
-      function removeConversationStep(button) {
-        button.parentElement.remove();
-      }
-
-      async function createTemplate() {
-        try {
-          const campaignId = document.getElementById("campaignSelect").value;
-
-          if (!campaignId) {
+        if (!campaignId) {
             showResponse("Please select a campaign", "error");
             return;
-          }
+        }
 
-          const steps = document.querySelectorAll(
+        const steps = document.querySelectorAll(
             "#conversationSteps .conversation-step textarea"
-          );
-          const conversationFlow = Array.from(steps).map((textarea, index) => ({
+        );
+        const conversationFlow = Array.from(steps).map((textarea, index) => ({
             message: textarea.value,
             senderType: "random",
             receiverType: "random",
-          }));
+        }));
 
-          const templateData = {
+        const templateData = {
             name: document.getElementById("templateName").value,
             category: document.getElementById("templateCategory").value,
             conversationFlow: conversationFlow,
             variables: {
-              name: "User",
-              company: "Company",
+                name: "User",
+                company: "Company",
             },
             settings: {
-              minDevicesRequired: 2,
-              maxDevicesInConversation: 4,
-              messageDelaySeconds: { min: 10, max: 60 },
-              canBeRepeated: true,
-              weight: 1,
+                minDevicesRequired: 2,
+                maxDevicesInConversation: 4,
+                messageDelaySeconds: { min: 10, max: 60 },
+                canBeRepeated: true,
+                weight: 1,
             },
-          };
+        };
 
-          const response = await fetch(`${API_BASE}/campaigns/${campaignId}/templates`, {
+        const response = await fetch(`${API_BASE}/campaigns/${campaignId}/templates`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(templateData),
-          });
+        });
 
-          const data = await response.json();
-          showResponse(
-            JSON.stringify(data, null, 2),
+        const data = await response.json();
+        showResponse(
+            data.message || JSON.stringify(data, null, 2),
             data.success ? "success" : "error"
-          );
+        );
 
-          if (data.success) {
+        if (data.success) {
             // Clear form
             document.getElementById("templateName").value = "";
             document.getElementById("conversationSteps").innerHTML = `
-                        <div class="conversation-step">
-                            <h4>Step 1</h4>
-                            <textarea placeholder="Enter message content..." rows="2"></textarea>
-                        </div>
-                    `;
+                <div class="conversation-step p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <label class="block text-xs font-medium text-gray-700 mb-2">Step 1</label>
+                    <textarea
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                        rows="2"
+                        placeholder="Enter message content..."
+                    ></textarea>
+                </div>
+            `;
             conversationStepCount = 1;
-          }
-        } catch (error) {
-          showResponse(`Error creating template: ${error.message}`, "error");
         }
-      }
+    } catch (error) {
+        showResponse(`Error creating template: ${error.message}`, "error");
+    }
+}
 
-      // Analytics
-      async function loadCampaignsForAnalytics() {
-        try {
-          const response = await fetch(`${API_BASE}/campaigns`);
-          const data = await response.json();
+// Analytics
+async function loadCampaignsForAnalytics() {
+    try {
+        const response = await fetch(`${API_BASE}/campaigns`);
+        const data = await response.json();
 
-          console.log('=== CAMPAIGNS FOR ANALYTICS DEBUG ===');
-          console.log('Response data:', data);
-          console.log('Data.data:', data.data);
-
-          if (data.success) {
+        if (data.success) {
             const analyticsSelect = document.getElementById("analyticsSelect");
             const campaigns = data.data || [];
             analyticsSelect.innerHTML =
-              '<option value="">Select a campaign...</option>' +
-              campaigns
-                .map(
-                  (campaign) => {
-                    const id = campaign.id || campaign.campaignId || campaign._id || 'unknown';
-                    const name = campaign.name || campaign.campaignName || campaign.title || 'Unnamed Campaign';
-                    return `<option value="${id}">${name}</option>`;
-                  }
-                )
-                .join("");
+                '<option value="">Select a campaign...</option>' +
+                campaigns
+                    .map((campaign) => {
+                        const id = campaign.id || campaign.campaignId || campaign._id || 'unknown';
+                        const name = campaign.name || campaign.campaignName || campaign.title || 'Unnamed Campaign';
+                        return `<option value="${id}">${name}</option>`;
+                    })
+                    .join("");
 
             analyticsSelect.onchange = function () {
-              if (this.value) {
-                loadCampaignAnalytics(this.value);
-              }
+                if (this.value) {
+                    loadCampaignAnalytics(this.value);
+                }
             };
-          }
-        } catch (error) {
-          console.error("Error loading campaigns for analytics:", error);
         }
-      }
+    } catch (error) {
+        console.error("Error loading campaigns for analytics:", error);
+    }
+}
 
-      async function loadCampaignAnalytics(campaignId) {
-        try {
-          const response = await fetch(`${API_BASE}/campaigns/${campaignId}/stats`);
-          const data = await response.json();
+async function loadCampaignAnalytics(campaignId) {
+    try {
+        const response = await fetch(`${API_BASE}/campaigns/${campaignId}/stats`);
+        const data = await response.json();
 
-          if (data.success) {
+        if (data.success) {
             displayAnalytics(data.data);
-          } else {
+        } else {
             showResponse(`Error loading analytics: ${data.error}`, "error");
-          }
-        } catch (error) {
-          showResponse(`Error loading analytics: ${error.message}`, "error");
         }
-      }
+    } catch (error) {
+        showResponse(`Error loading analytics: ${error.message}`, "error");
+    }
+}
 
-      function displayAnalytics(stats) {
-        const analyticsData = document.getElementById("analyticsData");
+function displayAnalytics(stats) {
+    const analyticsData = document.getElementById("analyticsData");
 
-        analyticsData.innerHTML = `
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-number">${stats.todayMessages}</div>
-                        <div class="stat-label">Today's Messages</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${stats.totalLogs}</div>
-                        <div class="stat-label">Total Messages</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${stats.connectedDevices}</div>
-                        <div class="stat-label">Connected Devices</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${
-                          stats.campaign.totalConversations
-                        }</div>
-                        <div class="stat-label">Total Conversations</div>
-                    </div>
+    analyticsData.innerHTML = `
+        <div class="stats-grid">
+            <div class="stat-card-mini">
+                <div class="stat-number">${stats.todayMessages || 0}</div>
+                <div class="stat-label">Today's Messages</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-number">${stats.totalLogs || 0}</div>
+                <div class="stat-label">Total Messages</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-number">${stats.connectedDevices || 0}</div>
+                <div class="stat-label">Connected Devices</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-number">${stats.campaign?.totalConversations || 0}</div>
+                <div class="stat-label">Total Conversations</div>
+            </div>
+        </div>
+        
+        <div class="mt-6 p-6 bg-gray-50 rounded-lg border border-gray-200">
+            <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                <i class="fas fa-info-circle mr-2 text-blue-600"></i>
+                Campaign Details
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-600">Name</label>
+                    <p class="text-gray-900 font-medium">${stats.campaign?.name || 'N/A'}</p>
                 </div>
-                
-                <div class="card">
-                    <h3>Campaign Details</h3>
-                    <p><strong>Name:</strong> ${stats.campaign.name}</p>
-                    <p><strong>Status:</strong> <span class="status ${
-                      stats.campaign.status
-                    }">${stats.campaign.status}</span></p>
-                    <p><strong>Started:</strong> ${new Date(
-                      stats.campaign.startedAt
-                    ).toLocaleString()}</p>
-                    <p><strong>Last Activity:</strong> ${
-                      stats.campaign.lastActivityAt
-                        ? new Date(
-                            stats.campaign.lastActivityAt
-                          ).toLocaleString()
-                        : "Never"
-                    }</p>
-                    <p><strong>Selected Devices:</strong> ${
-                      stats.campaign.selectedDevices.length
+                <div>
+                    <label class="block text-sm font-medium text-gray-600">Status</label>
+                    <span class="status-badge ${stats.campaign?.status || 'unknown'}">${stats.campaign?.status || 'unknown'}</span>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600">Started</label>
+                    <p class="text-gray-900">${stats.campaign?.startedAt ? new Date(stats.campaign.startedAt).toLocaleString() : 'N/A'}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600">Last Activity</label>
+                    <p class="text-gray-900">${
+                        stats.campaign?.lastActivityAt
+                            ? new Date(stats.campaign.lastActivityAt).toLocaleString()
+                            : "Never"
                     }</p>
                 </div>
-            `;
-      }
+                <div>
+                    <label class="block text-sm font-medium text-gray-600">Selected Devices</label>
+                    <p class="text-gray-900">${stats.campaign?.selectedDevices?.length || 0}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600">Timezone</label>
+                    <p class="text-gray-900">${stats.campaign?.timingSettings?.timezone || 'Asia/Jakarta'}</p>
+                </div>
+            </div>
+        </div>
+    `;
+}
 
-      async function viewCampaignStats(campaignId) {
-        const analyticsTab = document.querySelector('[data-tab="analytics"]');
-        showTab("analytics", analyticsTab);
-        document.getElementById("analyticsSelect").value = campaignId;
-        await loadCampaignAnalytics(campaignId);
-      }
+async function viewCampaignStats(campaignId) {
+    switchTab('analytics');
+    document.getElementById("analyticsSelect").value = campaignId;
+    await loadCampaignAnalytics(campaignId);
+}
 
-      // Utility Functions
-      function showResponse(message, type) {
-        const responseDiv = document.getElementById("response");
-        responseDiv.textContent = message;
-        responseDiv.className = `response ${type}`;
-        responseDiv.style.display = "block";
+// Utility Functions
+function showResponse(message, type) {
+    const responseDiv = document.getElementById("response");
+    
+    let bgColor = '';
+    let textColor = '';
+    let icon = '';
+    
+    switch (type) {
+        case 'success':
+            bgColor = 'bg-green-100';
+            textColor = 'text-green-800';
+            icon = 'fa-check-circle';
+            break;
+        case 'error':
+            bgColor = 'bg-red-100';
+            textColor = 'text-red-800';
+            icon = 'fa-exclamation-circle';
+            break;
+        default:
+            bgColor = 'bg-blue-100';
+            textColor = 'text-blue-800';
+            icon = 'fa-info-circle';
+    }
+    
+    responseDiv.className = `${bgColor} ${textColor} p-4 rounded-lg flex items-start`;
+    responseDiv.innerHTML = `
+        <i class="fas ${icon} mt-1 mr-3"></i>
+        <div class="flex-1">${message}</div>
+        <button onclick="this.parentElement.classList.add('hidden')" class="text-${textColor.split('-')[1]}-600 hover:text-${textColor.split('-')[1]}-800">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    responseDiv.classList.remove('hidden');
+    
+    // Auto-hide after 10 seconds for success messages
+    if (type === "success") {
+        setTimeout(() => {
+            responseDiv.classList.add('hidden');
+        }, 10000);
+    }
+}
 
-        // Auto-hide after 10 seconds for success messages
-        if (type === "success") {
-          setTimeout(() => {
-            responseDiv.style.display = "none";
-          }, 10000);
-        }
-      }
+// Initialize
+document.addEventListener("DOMContentLoaded", function () {
+    // Button event listeners
+    document.getElementById("createCampaignBtn").addEventListener("click", createCampaign);
+    document.getElementById("refreshCampaignsBtn").addEventListener("click", loadCampaigns);
+    document.getElementById("createTemplateBtn").addEventListener("click", createTemplate);
+    document.getElementById("addStepBtn").addEventListener("click", addConversationStep);
+    document.getElementById("refreshDevicesBtn").addEventListener("click", loadDevices);
 
-      // Initialize
-      document.addEventListener("DOMContentLoaded", function () {
-        // Tab event listeners
-        document.querySelectorAll(".tab").forEach((tab) => {
-          tab.addEventListener("click", function () {
-            showTab(this.dataset.tab, this);
-          });
-        });
-
-        // Button event listeners
-        document
-          .getElementById("createCampaignBtn")
-          .addEventListener("click", createCampaign);
-        document
-          .getElementById("refreshCampaignsBtn")
-          .addEventListener("click", loadCampaigns);
-        document
-          .getElementById("createTemplateBtn")
-          .addEventListener("click", createTemplate);
-        document
-          .getElementById("addStepBtn")
-          .addEventListener("click", addConversationStep);
-        document
-          .getElementById("refreshDevicesBtn")
-          .addEventListener("click", loadDevices);
-
-        // Initial load
-        loadDevices();
-        loadCampaigns();
-      });
-    </script>
-  </body>
-</html> 
+    // Initial load
+    loadDevices();
+    loadCampaigns();
+});
+</script>

@@ -30,7 +30,8 @@ export const index = async (req, res) => {
       agencies,
       users,
       user: req.user,
-      title: 'Agency Management'
+      title: 'Agency Management',
+      currentPage: 'agencies'
     });
   } catch (error) {
     console.error('Error fetching agencies:', error);

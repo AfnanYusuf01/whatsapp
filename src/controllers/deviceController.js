@@ -3,7 +3,8 @@ export const index = async (req, res) => {
   try {
     res.render('device', {
       title: 'Device Management',
-      user: req.user
+      user: req.user,
+      currentPage: 'devices'
     });
   } catch (error) {
     console.error('Error loading device management page:', error);
@@ -19,7 +20,8 @@ export const showSettings = async (req, res) => {
     res.render('device-settings', {
       title: 'Device Settings',
       user: req.user,
-      deviceId: deviceId
+      deviceId: deviceId,
+      currentPage: 'device-settings'
     });
   } catch (error) {
     console.error('Error loading device settings page:', error);
@@ -32,7 +34,8 @@ export const showMessages = async (req, res) => {
   try {
     res.render('messages', {
       title: 'Send Messages',
-      user: req.user
+      user: req.user,
+      currentPage: 'messages'
     });
   } catch (error) {
     console.error('Error loading messages page:', error);

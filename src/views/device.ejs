@@ -1,151 +1,526 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title><%= title %></title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Add Bootstrap Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <!-- Add QR Code library -->
-  <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@master/qrcode.min.js"></script>
-  <style>
-    .device-card {
-      border: 1px solid #ddd;
-      border-radius: 12px;
-      padding: 15px;
-      margin-bottom: 20px;
-    }
-    .device-header {
-      font-weight: bold;
-      font-size: 1.2rem;
-      margin-bottom: 10px;
-    }
-    .form-control-sm {
-      font-size: 0.9rem;
-    }
-    .navbar {
-      margin-bottom: 2rem;
-      background-color: #fff;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-  </style>
-</head>
-<body>
-  <!-- Navigation Bar -->
-  <nav class="navbar navbar-expand-lg">
-    <div class="container">
-      <span class="navbar-brand"><%= title %></span>
-      <div class="d-flex align-items-center">
-        <span class="me-3">Welcome, <%= user.full_name %></span>
-        <a href="/dashboard" class="btn btn-secondary me-2">Dashboard</a>
-        <a href="/logout" class="btn btn-danger">Logout</a>
-      </div>
-    </div>
-  </nav>
-
-  <div class="container">
-    <!-- Create Device Section -->
-    <div class="row mb-4">
-      <div class="col-md-6">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="mb-0">
-              <i class="bi bi-plus-circle"></i> Create New Device
-            </h5>
-          </div>
-          <div class="card-body">
-            <form id="createDeviceForm">
-              <div class="mb-3">
-                <label for="alias" class="form-label">Device Alias</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="alias"
-                  name="alias"
-                  placeholder="Enter device name (e.g., My WhatsApp Device)"
-                  required
-                />
-              </div>
-              <div class="mb-3">
-                <label for="phoneNumber" class="form-label">Phone Number</label>
-                <input
-                  type="tel"
-                  class="form-control"
-                  id="phoneNumber"
-                  name="phoneNumber"
-                  placeholder="Enter phone number (e.g., +6281234567890)"
-                />
-                <small class="text-muted">Optional: Enter the phone number for this device</small>
-              </div>
-              <button type="submit" class="btn btn-primary w-100">
-                <i class="bi bi-plus"></i> Create Device
-              </button>
-            </form>
-          </div>
+<!-- Page Header -->
+<div class="mb-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Device Management</h1>
+            <p class="text-gray-600 mt-2">Manage your WhatsApp devices and connections</p>
         </div>
-      </div>
-      <div class="col-md-6">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="mb-0">
-              <i class="bi bi-info-circle"></i> Instructions
-            </h5>
-          </div>
-          <div class="card-body">
-            <ol>
-              <li>Enter a device alias/name</li>
-              <li>Click "Create Device"</li>
-              <li>Scan the QR code with WhatsApp</li>
-              <li>Wait for connection confirmation</li>
-            </ol>
-            <div class="alert alert-info mt-3">
-              <i class="bi bi-lightbulb"></i>
-              <strong>Tip:</strong> Use descriptive names like "Home Device" or "Office WhatsApp"
+        <div class="flex items-center space-x-2 mt-4 md:mt-0">
+            <div class="text-sm text-gray-500">
+                <i class="fas fa-home mr-1"></i>
+                <a href="/dashboard" class="text-blue-600 hover:text-blue-800">Dashboard</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-700">Device Management</span>
             </div>
-          </div>
         </div>
-      </div>
     </div>
+</div>
 
-    <h2 class="mb-4">Daftar Device Anda</h2>
-    <div id="deviceList"></div>
-  </div>
-
-  <!-- QR Modal -->
-  <div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="qrModalLabel">
-            <i class="bi bi-qr-code"></i> Scan QR Code
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="qrModalCloseBtn"></button>
+<!-- Stats Overview -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Devices -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total Devices</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" id="totalDevices">0</p>
+                <p class="text-sm text-blue-600 mt-1">
+                    <i class="fas fa-mobile-alt mr-1"></i>
+                    All devices
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+                <i class="fas fa-mobile-alt text-2xl text-blue-600"></i>
+            </div>
         </div>
-        <div class="modal-body text-center">
-          <div id="modalQrContainer">
-            <div id="modalQrCode"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-warning" id="reloadQrBtn">
-            <i class="bi bi-arrow-clockwise"></i> Reload QR
-          </button>
-          <button type="button" class="btn btn-danger" id="cancelQrBtn">
-            <i class="bi bi-x-circle"></i> Cancel
-          </button>
-        </div>
-      </div>
     </div>
-  </div>
+    
+    <!-- Connected Devices -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Connected</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" id="connectedDevices">0</p>
+                <p class="text-sm text-green-600 mt-1">
+                    <i class="fas fa-wifi mr-1"></i>
+                    Online now
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+                <i class="fas fa-wifi text-2xl text-green-600"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Devices -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Pending</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" id="pendingDevices">0</p>
+                <p class="text-sm text-yellow-600 mt-1">
+                    <i class="fas fa-clock mr-1"></i>
+                    Waiting QR
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center">
+                <i class="fas fa-clock text-2xl text-yellow-600"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Disconnected Devices -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Disconnected</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2" id="disconnectedDevices">0</p>
+                <p class="text-sm text-red-600 mt-1">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    Offline
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-red-100 to-red-200 flex items-center justify-center">
+                <i class="fas fa-exclamation-triangle text-2xl text-red-600"></i>
+            </div>
+        </div>
+    </div>
+</div>
 
-  <!-- Add QR Code library -->
-  <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@master/qrcode.min.js"></script>
-  <!-- Add Bootstrap Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Create Device Form -->
+    <div class="card p-6">
+        <div class="flex items-center mb-6">
+            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                <i class="fas fa-plus-circle text-blue-600"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-semibold text-gray-900">Create New Device</h2>
+                <p class="text-sm text-gray-600">Add a new WhatsApp device</p>
+            </div>
+        </div>
+        
+        <form id="createDeviceForm">
+            <div class="mb-6">
+                <label for="alias" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-tag mr-2 text-gray-500"></i>
+                    Device Alias
+                </label>
+                <input
+                    type="text"
+                    id="alias"
+                    name="alias"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                    placeholder="Enter device name (e.g., My WhatsApp Device)"
+                    required
+                />
+                <p class="mt-2 text-sm text-gray-500">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Use descriptive names like "Home Device" or "Office WhatsApp"
+                </p>
+            </div>
+            
+            <div class="mb-6">
+                <label for="phoneNumber" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-phone mr-2 text-gray-500"></i>
+                    Phone Number (Optional)
+                </label>
+                <input
+                    type="tel"
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                    placeholder="Enter phone number (e.g., +6281234567890)"
+                />
+                <p class="mt-2 text-sm text-gray-500">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Optional: Enter the phone number for this device
+                </p>
+            </div>
+            
+            <button
+                type="submit"
+                class="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center"
+            >
+                <i class="fas fa-plus-circle mr-2"></i>
+                Create Device
+            </button>
+        </form>
+    </div>
+    
+    <!-- Setup Instructions -->
+    <div class="card p-6">
+        <div class="flex items-center mb-6">
+            <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center mr-3">
+                <i class="fas fa-info-circle text-purple-600"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-semibold text-gray-900">Setup Instructions</h2>
+                <p class="text-sm text-gray-600">How to connect your device</p>
+            </div>
+        </div>
+        
+        <div class="space-y-4">
+            <!-- Step 1 -->
+            <div class="flex items-start space-x-4 p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg border border-gray-200">
+                <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center flex-shrink-0">
+                    <span class="font-semibold">1</span>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">Enter Device Name</h4>
+                    <p class="text-sm text-gray-600 mt-1">Choose a descriptive name for your device</p>
+                </div>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="flex items-start space-x-4 p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg border border-gray-200">
+                <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center flex-shrink-0">
+                    <span class="font-semibold">2</span>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">Create Device</h4>
+                    <p class="text-sm text-gray-600 mt-1">Click the create button to generate a new session</p>
+                </div>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="flex items-start space-x-4 p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg border border-gray-200">
+                <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center flex-shrink-0">
+                    <span class="font-semibold">3</span>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">Scan QR Code</h4>
+                    <p class="text-sm text-gray-600 mt-1">Open WhatsApp and scan the displayed QR code</p>
+                </div>
+            </div>
+            
+            <!-- Step 4 -->
+            <div class="flex items-start space-x-4 p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg border border-gray-200">
+                <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center flex-shrink-0">
+                    <span class="font-semibold">4</span>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">Wait for Connection</h4>
+                    <p class="text-sm text-gray-600 mt-1">Device will automatically connect once scanned</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div class="flex items-start">
+                <i class="fas fa-lightbulb text-blue-600 mt-1 mr-3"></i>
+                <div>
+                    <p class="font-medium text-blue-900">Pro Tip</p>
+                    <p class="text-sm text-blue-800 mt-1">
+                        Keep your device connected for the best performance. Disconnected devices will need to be reconnected manually.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-  <!-- JS Section -->
-  <script>
-        // Global variables
+<!-- Device List Section -->
+<div class="card p-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+        <div class="flex items-center mb-4 md:mb-0">
+            <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mr-3">
+                <i class="fas fa-mobile-alt text-gray-600"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-semibold text-gray-900">Your Devices</h2>
+                <p class="text-sm text-gray-600">Manage all your connected devices</p>
+            </div>
+        </div>
+        
+        <button
+            onclick="fetchDevices()"
+            class="px-4 py-2 border border-gray-300 hover:border-blue-300 rounded-lg text-gray-700 hover:text-blue-700 font-medium transition-all duration-200 flex items-center"
+        >
+            <i class="fas fa-sync-alt mr-2"></i>
+            Refresh Devices
+        </button>
+    </div>
+    
+    <div id="deviceList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Devices will be loaded here -->
+        <div class="col-span-full text-center py-10">
+            <div class="inline-block p-8 rounded-full bg-gray-100 mb-4">
+                <i class="fas fa-mobile-alt text-4xl text-gray-400"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No devices yet</h3>
+            <p class="text-gray-600">Create your first WhatsApp device to get started</p>
+        </div>
+    </div>
+</div>
+
+<!-- QR Modal -->
+<div id="qrModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <div class="flex items-center">
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                    <i class="fas fa-qrcode text-blue-600"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold text-gray-900">Scan QR Code</h3>
+                    <p class="text-sm text-gray-600">Connect your WhatsApp device</p>
+                </div>
+            </div>
+            <button
+                type="button"
+                class="text-gray-400 hover:text-gray-600 transition-colors"
+                onclick="closeQRModal()"
+            >
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- Modal Body -->
+        <div class="p-6">
+            <div id="modalQrContainer" class="text-center">
+                <div class="inline-block p-8 rounded-xl bg-gray-100 mb-4">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                </div>
+                <p class="text-gray-600">Preparing QR code...</p>
+            </div>
+        </div>
+        
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-end p-6 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
+            <button
+                type="button"
+                onclick="handleQRCancel()"
+                class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition-colors mr-3"
+            >
+                <i class="fas fa-times mr-2"></i>
+                Cancel
+            </button>
+            <button
+                type="button"
+                id="reloadQrBtn"
+                onclick="handleQRReload()"
+                class="px-4 py-2 bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center"
+            >
+                <i class="fas fa-sync-alt mr-2"></i>
+                Reload QR
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Styles -->
+<style>
+/* Device Card Styles */
+.device-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    border: 1px solid #e5e7eb;
+}
+
+.device-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.device-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #6b7280, #9ca3af);
+}
+
+.device-card.connected::before {
+    background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.device-card.pending::before {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.device-card.disconnected::before {
+    background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+.device-card.error::before {
+    background: linear-gradient(90deg, #dc2626, #ef4444);
+}
+
+/* Status Badge */
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.status-badge.connected {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.status-badge.pending {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.status-badge.disconnected {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.status-badge.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Status Indicator Animation */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 0.5rem;
+}
+
+.status-indicator.connected {
+    background-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.status-indicator.pending {
+    background-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.status-indicator.disconnected {
+    background-color: #ef4444;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.status-indicator.error {
+    background-color: #dc2626;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+}
+
+/* QR Container */
+.qr-container {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 12px;
+    padding: 2rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.qr-code-display {
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 1.5rem;
+    background: white;
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+}
+
+.qr-code-display::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent 40%, rgba(59, 130, 246, 0.1) 50%, transparent 60%);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* Modal Animation */
+#qrModal {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+#qrModal.show {
+    opacity: 1;
+}
+
+#qrModal > div {
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+}
+
+#qrModal.show > div {
+    transform: scale(1);
+}
+
+/* Notification */
+.notification {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 9999;
+    min-width: 300px;
+    max-width: 400px;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.notification.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Button Hover Effects */
+.btn-hover-effect {
+    transition: all 0.2s ease;
+}
+
+.btn-hover-effect:hover {
+    transform: translateY(-1px);
+}
+</style>
+
+<!-- JavaScript -->
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@master/qrcode.min.js"></script>
+<script>
+    // Global variables
     let currentDeviceSession = null;
     let deviceWs = null;
     let deviceReconnectAttempts = 0;
@@ -158,543 +533,875 @@
 
     // Initialize on page load
     document.addEventListener('DOMContentLoaded', function() {
-      console.log('Device Management loaded');
-      
-      // Event listeners
-      document.getElementById('createDeviceForm').addEventListener('submit', createDevice);
-      document.getElementById('qrModalCloseBtn').addEventListener('click', handleQRCancel);
-      document.getElementById('cancelQrBtn').addEventListener('click', handleQRCancel);
-      document.getElementById('reloadQrBtn').addEventListener('click', handleQRReload);
-      
-      const qrModal = document.getElementById('qrModal');
-      qrModal.addEventListener('hidden.bs.modal', handleQRCancel);
-
-      // Initial fetch
-      fetchDevices();
+        console.log('Device Management loaded');
+        
+        // Event listeners
+        document.getElementById('createDeviceForm').addEventListener('submit', createDevice);
+        
+        // Initial fetch
+        fetchDevices();
     });
 
     // Fetch devices from API
     async function fetchDevices() {
-      try {
-        const response = await fetch(API_BASE_URL + '/devices', {
-        headers: {
-          'X-API-Token': API_TOKEN
-        }
-      });
-        const result = await response.json();
+        try {
+            const response = await fetch(API_BASE_URL + '/devices', {
+                headers: {
+                    'X-API-Token': API_TOKEN
+                }
+            });
+            const result = await response.json();
 
-        if (!result.success) {
-          document.getElementById('deviceList').innerHTML = '<div class="alert alert-danger">Gagal memuat device.</div>';
-          return;
-        }
+            if (!result.success) {
+                showDeviceError('Failed to load devices');
+                return;
+            }
 
-        const devices = result.data.devices || [];
+            const devices = result.data.devices || [];
+            updateDeviceStats(devices);
+            displayDevices(devices);
+
+        } catch (error) {
+            console.error('Error fetching devices:', error);
+            let errorMessage = 'Failed to load devices: ' + error.message;
+            if (error.message.includes('Failed to fetch')) {
+                errorMessage = 'Cannot connect to API server. Please check if the server is running.';
+            }
+            showDeviceError(errorMessage);
+        }
+    }
+
+    // Update device statistics
+    function updateDeviceStats(devices) {
+        const total = devices.length;
+        const connected = devices.filter(d => d.status === 'connected').length;
+        const pending = devices.filter(d => d.status === 'pending' || d.status === 'connecting').length;
+        const disconnected = devices.filter(d => d.status === 'disconnected' || d.status === 'error').length;
+
+        document.getElementById('totalDevices').textContent = total;
+        document.getElementById('connectedDevices').textContent = connected;
+        document.getElementById('pendingDevices').textContent = pending;
+        document.getElementById('disconnectedDevices').textContent = disconnected;
+    }
+
+    // Display devices in grid
+    function displayDevices(devices) {
         const container = document.getElementById('deviceList');
-        container.innerHTML = '';
 
         if (devices.length === 0) {
-          container.innerHTML = '<div class="alert alert-info">Belum ada device. Silakan buat device baru di atas.</div>';
-          return;
+            container.innerHTML = `
+                <div class="col-span-full text-center py-10">
+                    <div class="inline-block p-8 rounded-full bg-gray-100 mb-4">
+                        <i class="fas fa-mobile-alt text-4xl text-gray-400"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">No devices yet</h3>
+                    <p class="text-gray-600">Create your first WhatsApp device to get started</p>
+                </div>
+            `;
+            return;
         }
 
-        devices.forEach(device => {
-          const card = document.createElement('div');
-          card.classList.add('device-card');
+        container.innerHTML = devices.map(device => createDeviceCard(device)).join('');
+    }
 
-          const statusBadge = getStatusBadge(device.status);
-          const statusEmoji = getStatusEmoji(device.status);
-
-          let qrButton = '';
-          if (device.status !== 'connected') {
-            qrButton = '<button type="button" class="btn btn-warning btn-sm" onclick="showQRModal(\'' + device.id + '\', \'' + device.sessionId + '\', \'' + device.alias + '\')">' +
-                      '<i class="bi bi-qr-code"></i> Show QR</button>';
-          }
-
-          card.innerHTML = 
-            '<div class="device-header">' +
-              statusEmoji + ' ' + device.alias + ' ' + (device.phoneNumber ? '(' + device.phoneNumber + ')' : '') +
-              '<span class="badge ' + statusBadge + ' ms-2">' + device.status + '</span>' +
-            '</div>' +
-            '<p><strong>Session ID:</strong> ' + (device.sessionId || 'N/A') + '</p>' +
-            '<p><strong>AI Enabled:</strong> ' + (device.aiEnabled ? 'Yes' : 'No') + '</p>' +
-            '<div class="btn-group w-100" role="group">' +
-              '<a href="/dashboard/devices/' + device.id + '/settings" class="btn btn-info btn-sm">' +
-                '<i class="bi bi-sliders"></i> Settings' +
-              '</a>' +
-              qrButton +
-              '<button type="button" class="btn btn-danger btn-sm" onclick="deleteDevice(\'' + device.id + '\')">' +
-                '<i class="bi bi-trash"></i> Delete' +
-              '</button>' +
-            '</div>';
-
-          container.appendChild(card);
-        });
-
-      } catch (error) {
-        console.error('Error fetching devices:', error);
-        console.error('Fetch error details:', {
-          message: error.message,
-          response: error.response
-        });
+    // Create device card HTML
+    function createDeviceCard(device) {
+        const statusClass = getStatusClass(device.status);
+        const statusText = device.status.charAt(0).toUpperCase() + device.status.slice(1);
         
-        let errorMessage = 'Failed to load devices: ' + error.message;
-        if (error.message.includes('Failed to fetch')) {
-                          errorMessage = 'Cannot connect to API server. Please check if the server is running.';
+        let qrButton = '';
+        if (device.status !== 'connected') {
+            qrButton = `
+                <button
+                    type="button"
+                    onclick="showQRModal('${device.id}', '${device.sessionId}', '${device.alias}')"
+                    class="px-3 py-2 bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white text-sm font-medium rounded-lg transition-all duration-200 btn-hover-effect"
+                >
+                    <i class="fas fa-qrcode mr-2"></i>
+                    Show QR
+                </button>
+            `;
         }
-        
-        document.getElementById('deviceList').innerHTML = 
-          '<div class="alert alert-danger">' + 
-            '<strong>Error:</strong> ' + errorMessage + 
-          '</div>';
-      }
+
+        return `
+            <div class="device-card ${statusClass}" data-device-id="${device.id}" data-alias="${device.alias}">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-semibold text-gray-900 flex items-center">
+                            <i class="fas fa-mobile-alt mr-2 text-gray-500"></i>
+                            ${device.alias}
+                        </h3>
+                        ${device.phoneNumber ? `
+                            <p class="text-sm text-gray-600 mt-1">
+                                <i class="fas fa-phone mr-1"></i>
+                                ${device.phoneNumber}
+                            </p>
+                        ` : ''}
+                    </div>
+                    <div class="flex items-center">
+                        <span class="status-indicator ${device.status}"></span>
+                        <span class="status-badge ${device.status}">${statusText}</span>
+                    </div>
+                </div>
+                
+                <div class="space-y-3 mb-6">
+                    <div class="flex items-center text-sm">
+                        <i class="fas fa-key w-5 text-gray-400"></i>
+                        <span class="text-gray-700 ml-2 truncate">${device.sessionId || 'N/A'}</span>
+                    </div>
+                    <div class="flex items-center text-sm">
+                        <i class="fas fa-robot w-5 text-gray-400"></i>
+                        <span class="text-gray-700 ml-2">AI: ${device.aiEnabled ? 'Enabled' : 'Disabled'}</span>
+                    </div>
+                    <div class="flex items-center text-sm">
+                        <i class="fas fa-clock w-5 text-gray-400"></i>
+                        <span class="text-gray-700 ml-2">Last: ${device.lastConnection ? new Date(device.lastConnection).toLocaleDateString() : 'Never'}</span>
+                    </div>
+                    ${device.lastError ? `
+                        <div class="flex items-start text-sm">
+                            <i class="fas fa-exclamation-triangle w-5 text-yellow-500 mt-0.5"></i>
+                            <span class="text-yellow-600 ml-2">${device.lastError}</span>
+                        </div>
+                    ` : ''}
+                </div>
+                
+                <div class="flex space-x-2">
+                    <a
+                        href="/dashboard/devices/${device.id}/settings"
+                        class="flex-1 px-3 py-2 border border-gray-300 hover:border-blue-300 rounded-lg text-gray-700 hover:text-blue-700 text-sm font-medium transition-all duration-200 btn-hover-effect text-center"
+                    >
+                        <i class="fas fa-sliders-h mr-2"></i>
+                        Settings
+                    </a>
+                    ${qrButton}
+                    <button
+                        type="button"
+                        onclick="deleteDevice('${device.id}')"
+                        class="px-3 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white text-sm font-medium rounded-lg transition-all duration-200 btn-hover-effect"
+                    >
+                        <i class="fas fa-trash mr-2"></i>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        `;
     }
 
     // Create new device
     async function createDevice(e) {
-      e.preventDefault();
-      const form = e.target;
-      const formData = new FormData(form);
-      const alias = formData.get('alias');
-      const phoneNumber = formData.get('phoneNumber');
-
-      console.log('Creating device with:', { userId: USER_ID, alias, phoneNumber, token: API_TOKEN, url: API_BASE_URL });
-
-      try {
-        const submitBtn = form.querySelector('button[type="submit"]');
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
-
-        const requestBody = {
-          userId: USER_ID,
-          alias: alias,
-          phoneNumber: phoneNumber || null
-        };
-        
-        console.log('Request body:', requestBody);
-        console.log('API URL:', API_BASE_URL + '/devices');
-
-        const response = await fetch(API_BASE_URL + '/devices', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-API-Token': API_TOKEN
-          },
-          body: JSON.stringify(requestBody)
-        });
-
-        console.log('Response status:', response.status);
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error('Error response:', errorText);
-          throw new Error(`HTTP ${response.status}: ${errorText}`);
-        }
-
-        const result = await response.json();
-        console.log('Full API response:', result);
-        console.log('Response structure check:', {
-          hasData: !!result.data,
-          hasDevice: !!(result.data && result.data.device),
-          hasQR: !!(result.data && result.data.qr),
-          directDevice: !!result.device,
-          directQR: !!result.qr
-        });
-
-        console.log('Device created successfully:', result);
-        form.reset();
-        
-        // Handle QR code display (following contoh.ejs pattern)
-        // Support both response formats: result.data.device or result.device
-        const device = result.data?.device || result.device;
-        const qrCode = result.data?.qr || result.qr;
-        
-        if (device && device.sessionId) {
-          currentDeviceSession = device.sessionId;
-
-                      // Show QR modal first (loading state)
-            console.log('Showing QR modal for new device:', device);
-            showQRModalForNewDevice(device, null);
-
-          // Connect to device-specific WebSocket for real-time QR codes
-          connectDeviceWebSocket(device.sessionId);
-
-          console.log('Device created, connecting to device WebSocket for QR codes...', {
-            sessionId: device.sessionId
-          });
-
-          // If QR is immediately available in response, show it
-          if (qrCode) {
-            showQRModalForNewDevice(device, qrCode);
-            console.log('QR code received immediately', {
-              sessionId: device.sessionId
-            });
-          }
-        } else {
-          console.error('No device or sessionId in response:', result);
-          alert('Device created but no session information received. Please refresh the page.');
-        }
-
-        // Refresh device list
-        fetchDevices();
-
-      } catch (error) {
-        console.error('Error creating device:', error);
-        console.error('Error details:', {
-          message: error.message,
-          stack: error.stack,
-          response: error.response
-        });
-        
-        let errorMessage = error.message;
-        if (error.message.includes('HTTP 500')) {
-                          errorMessage = 'Server error: Please check if WhatsApp API service is running';
-        } else if (error.message.includes('HTTP 503')) {
-          errorMessage = 'WhatsApp API service unavailable. Please check if the service is running.';
-        } else if (error.message.includes('Failed to fetch')) {
-          errorMessage = 'Network error: Cannot connect to API server. Please check if the server is running.';
-        }
-        
-        alert('Error creating device: ' + errorMessage);
-      } finally {
-        const submitBtn = form.querySelector('button[type="submit"]');
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="bi bi-plus"></i> Create Device';
-      }
-    }
-
-    // Show QR Modal for new device (following contoh.ejs pattern)
-    async function showQRModalForNewDevice(device, immediateQR = null) {
-      const modal = new bootstrap.Modal(document.getElementById('qrModal'));
-      const qrContainer = document.getElementById('modalQrContainer');
-      const reloadBtn = document.getElementById('reloadQrBtn');
-
-      // Store current session for reload functionality
-      reloadBtn.dataset.deviceId = device.id;
-      reloadBtn.dataset.sessionId = device.sessionId;
-
-      modal.show();
-
-      if (immediateQR) {
-        // Display immediate QR code from API response
-        qrContainer.innerHTML = 
-          '<div class="text-center">' +
-            '<p class="text-success"><i class="bi bi-wifi"></i> Device Created Successfully</p>' +
-            '<p>Scan this QR code with WhatsApp</p>' +
-            '<img src="data:image/png;base64,' + immediateQR + '" class="img-fluid" style="max-width: 300px;" />' +
-            '<p class="text-muted mt-2">Session: ' + device.sessionId + '</p>' +
-            '<small class="text-info">QR code received immediately</small>' +
-          '</div>';
-        console.log('QR code displayed for session:', device.sessionId);
-      } else {
-        // Show loading state and wait for WebSocket or fetch from API
-        qrContainer.innerHTML = 
-          '<div class="text-center">' +
-            '<div class="spinner-border text-primary" role="status">' +
-              '<span class="visually-hidden">Loading QR Code...</span>' +
-            '</div>' +
-            '<p class="mt-2">Waiting for QR code...</p>' +
-          '</div>';
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const alias = formData.get('alias');
+        const phoneNumber = formData.get('phoneNumber');
 
         try {
-          const response = await fetch(API_BASE_URL + '/devices/' + device.id + '/qr', {
-            headers: { 
-              'X-API-Token': API_TOKEN 
-            }
-          });
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating...';
 
-          if (response.ok) {
-            const data = await response.json();
-            if (data.qrCode) {
-              qrContainer.innerHTML = 
-                '<div class="text-center">' +
-                  '<p>Scan this QR code with WhatsApp</p>' +
-                  '<img src="' + data.qrCode + '" class="img-fluid" style="max-width: 300px;" />' +
-                  '<p class="text-muted mt-2">Session: ' + device.sessionId + '</p>' +
-                '</div>';
-              console.log('QR code loaded for session:', device.sessionId);
-            } else {
-              qrContainer.innerHTML = 
-                '<div class="alert alert-warning">QR code not available. Device may already be connected.</div>';
+            const requestBody = {
+                userId: USER_ID,
+                alias: alias,
+                phoneNumber: phoneNumber || null
+            };
+
+            const response = await fetch(API_BASE_URL + '/devices', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Token': API_TOKEN
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorText}`);
             }
-          } else {
-            qrContainer.innerHTML = 
-              '<div class="text-center">' +
-                '<div class="spinner-border text-primary mb-3" role="status">' +
-                  '<span class="visually-hidden">Waiting for QR Code...</span>' +
-                '</div>' +
-                '<p>Waiting for QR code via WebSocket...</p>' +
-                '<p class="text-muted">Session: ' + device.sessionId + '</p>' +
-                '<small class="text-info">Using WebSocket connection</small>' +
-              '</div>';
-          }
+
+            const result = await response.json();
+            console.log('Device created successfully:', result);
+            form.reset();
+            
+            const device = result.data?.device || result.device;
+            const qrCode = result.data?.qr || result.qr;
+            
+            if (device && device.sessionId) {
+                currentDeviceSession = device.sessionId;
+                showQRModalForNewDevice(device, qrCode);
+                connectDeviceWebSocket(device.sessionId);
+            } else {
+                showErrorNotification('Device created but no session information received. Please refresh the page.');
+            }
+
+            fetchDevices();
+
         } catch (error) {
-          console.error('Failed to load QR code:', error.message);
-          qrContainer.innerHTML = 
-            '<div class="text-center">' +
-              '<div class="spinner-border text-primary mb-3" role="status">' +
-                '<span class="visually-hidden">Waiting for QR Code...</span>' +
-              '</div>' +
-              '<p>Waiting for QR code via WebSocket...</p>' +
-              '<p class="text-muted">Session: ' + device.sessionId + '</p>' +
-              '<small class="text-info">Using WebSocket connection</small>' +
-            '</div>';
+            console.error('Error creating device:', error);
+            
+            try {
+                // Try to parse the error response for more details
+                const errorMatch = error.message.match(/\{.*\}/);
+                if (errorMatch) {
+                    const errorData = JSON.parse(errorMatch[0]);
+                    
+                    if (error.message.includes('HTTP 409') && errorData.error && errorData.error.device) {
+                        // Device already exists - show friendly message with device info
+                        const existingDevice = errorData.error.device;
+                        
+                        showErrorNotificationWithAction(
+                            'Device Name Already Exists',
+                            `A device named "${existingDevice.alias}" already exists in your account (Status: ${existingDevice.status}).`,
+                            'View Existing Device',
+                            () => {
+                                const deviceList = document.getElementById('deviceList');
+                                if (deviceList) {
+                                    deviceList.scrollIntoView({ behavior: 'smooth' });
+                                }
+                                suggestAlternativeNames(existingDevice.alias);
+                            }
+                        );
+                        
+                        showExistingDeviceInfo(existingDevice);
+                        return;
+                    }
+                }
+            } catch (parseError) {
+                console.log('Could not parse error response:', parseError);
+            }
+            
+            // Fallback to generic error handling
+            let errorMessage = 'Error creating device';
+            
+            if (error.message.includes('HTTP 409')) {
+                errorMessage = 'A device with this name already exists in your account. Please choose a different name.';
+                suggestAlternativeNames(alias);
+            } else if (error.message.includes('HTTP 500')) {
+                errorMessage = 'Server error: Please check if WhatsApp API service is running';
+            } else if (error.message.includes('HTTP 503')) {
+                errorMessage = 'WhatsApp API service unavailable. Please check if the service is running.';
+            } else if (error.message.includes('Failed to fetch')) {
+                errorMessage = 'Network error: Cannot connect to API server. Please check if the server is running.';
+            } else {
+                errorMessage = 'Error creating device: ' + error.message;
+            }
+            
+            showErrorNotification(errorMessage);
+        } finally {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
         }
-      }
+    }
+
+    // Show QR Modal for new device
+    async function showQRModalForNewDevice(device, immediateQR = null) {
+        const modal = document.getElementById('qrModal');
+        const qrContainer = document.getElementById('modalQrContainer');
+        const reloadBtn = document.getElementById('reloadQrBtn');
+
+        reloadBtn.dataset.deviceId = device.id;
+        reloadBtn.dataset.sessionId = device.sessionId;
+
+        showQRModal();
+
+        if (immediateQR) {
+            qrContainer.innerHTML = `
+                <div class="qr-container">
+                    <div class="inline-block p-4 rounded-full bg-green-100 mb-4">
+                        <i class="fas fa-check-circle text-3xl text-green-600"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold text-gray-900 mb-2">Device Created Successfully</h4>
+                    <p class="text-gray-600 mb-4">Scan this QR code with WhatsApp</p>
+                    <div class="qr-code-display mb-4">
+                        <img src="data:image/png;base64,${immediateQR}" class="w-64 h-64" />
+                    </div>
+                    <p class="text-sm text-gray-500">
+                        <i class="fas fa-key mr-2"></i>
+                        Session: ${device.sessionId}
+                    </p>
+                    <div class="mt-4 inline-flex items-center px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm">
+                        <i class="fas fa-bolt mr-1"></i>
+                        QR code received immediately
+                    </div>
+                </div>
+            `;
+        } else {
+            qrContainer.innerHTML = `
+                <div class="text-center">
+                    <div class="inline-block p-8 rounded-xl bg-gray-100 mb-4">
+                        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                    </div>
+                    <p class="text-gray-600">Waiting for QR code...</p>
+                    <p class="text-sm text-gray-500 mt-2">
+                        <i class="fas fa-key mr-1"></i>
+                        Session: ${device.sessionId}
+                    </p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(API_BASE_URL + '/devices/' + device.id + '/qr', {
+                    headers: { 'X-API-Token': API_TOKEN }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.qrCode) {
+                        qrContainer.innerHTML = `
+                            <div class="qr-container">
+                                <p class="text-gray-600 mb-4">Scan this QR code with WhatsApp</p>
+                                <div class="qr-code-display mb-4">
+                                    <img src="${data.qrCode}" class="w-64 h-64" />
+                                </div>
+                                <p class="text-sm text-gray-500">
+                                    <i class="fas fa-key mr-2"></i>
+                                    Session: ${device.sessionId}
+                                </p>
+                            </div>
+                        `;
+                    } else {
+                        qrContainer.innerHTML = `
+                            <div class="inline-flex items-center p-4 rounded-lg bg-yellow-100 border border-yellow-200">
+                                <i class="fas fa-exclamation-triangle text-yellow-600 mr-3"></i>
+                                <div>
+                                    <p class="font-medium text-yellow-800">QR code not available</p>
+                                    <p class="text-sm text-yellow-700">Device may already be connected</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    qrContainer.innerHTML = `
+                        <div class="text-center">
+                            <div class="inline-block p-8 rounded-xl bg-gray-100 mb-4">
+                                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                            </div>
+                            <p class="text-gray-600">Waiting for QR code via WebSocket...</p>
+                            <p class="text-sm text-gray-500 mt-2">
+                                <i class="fas fa-key mr-1"></i>
+                                Session: ${device.sessionId}
+                            </p>
+                            <div class="mt-4 inline-flex items-center px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm">
+                                <i class="fas fa-wifi mr-1"></i>
+                                Using WebSocket connection
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load QR code:', error.message);
+                qrContainer.innerHTML = `
+                    <div class="text-center">
+                        <div class="inline-block p-8 rounded-xl bg-gray-100 mb-4">
+                            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                        </div>
+                        <p class="text-gray-600">Waiting for QR code via WebSocket...</p>
+                        <p class="text-sm text-gray-500 mt-2">
+                            <i class="fas fa-key mr-1"></i>
+                            Session: ${device.sessionId}
+                        </p>
+                        <div class="mt-4 inline-flex items-center px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm">
+                            <i class="fas fa-wifi mr-1"></i>
+                            Using WebSocket connection
+                        </div>
+                    </div>
+                `;
+            }
+        }
     }
 
     // Show QR Modal for existing device
     function showQRModal(deviceId, sessionId, alias) {
-      const modal = new bootstrap.Modal(document.getElementById('qrModal'));
-      const qrContainer = document.getElementById('modalQrContainer');
-      
-      currentDeviceSession = sessionId;
-      modal.show();
+        const qrContainer = document.getElementById('modalQrContainer');
+        
+        currentDeviceSession = sessionId;
+        showQRModal();
 
-      qrContainer.innerHTML = 
-        '<div class="text-center">' +
-          '<div class="spinner-border text-primary mb-3" role="status">' +
-            '<span class="visually-hidden">Loading QR Code...</span>' +
-          '</div>' +
-          '<p>Loading QR code for ' + alias + '...</p>' +
-        '</div>';
+        qrContainer.innerHTML = `
+            <div class="text-center">
+                <div class="inline-block p-8 rounded-xl bg-gray-100 mb-4">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                </div>
+                <p class="text-gray-600">Loading QR code for ${alias}...</p>
+            </div>
+        `;
 
-      // Connect WebSocket for QR updates
-      connectDeviceWebSocket(sessionId);
+        connectDeviceWebSocket(sessionId);
     }
 
-    // Update QR Modal with WebSocket data (following contoh.ejs pattern)
+    // Update QR Modal with WebSocket data
     function updateQRModalWithWebSocketData(data) {
-      const qrContainer = document.getElementById('modalQrContainer');
+        const qrContainer = document.getElementById('modalQrContainer');
 
-      if (data.qr) {
-        // Use QRCode library to generate QR code from text data
-        qrContainer.innerHTML = 
-          '<div class="text-center">' +
-            '<p>Scan this QR code with WhatsApp</p>' +
-            '<div id="modalQrCodeCanvas" style="display: inline-block;"></div>' +
-            '<p class="text-muted mt-2">Session: ' + data.sessionId + '</p>' +
-            '<p class="text-success"><i class="bi bi-wifi"></i> Connected via Device WebSocket</p>' +
-          '</div>';
+        if (data.qr) {
+            qrContainer.innerHTML = `
+                <div class="qr-container">
+                    <p class="text-gray-600 mb-4">Scan this QR code with WhatsApp</p>
+                    <div class="qr-code-display mb-4" id="modalQrCodeCanvas"></div>
+                    <p class="text-sm text-gray-500 mb-2">
+                        <i class="fas fa-key mr-2"></i>
+                        Session: ${data.sessionId}
+                    </p>
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm">
+                        <i class="fas fa-wifi mr-1"></i>
+                        Connected via Device WebSocket
+                    </div>
+                </div>
+            `;
 
-        // Generate QR code using QRCode library
-        const generateQR = () => {
-          if (typeof QRCode !== 'undefined') {
-            try {
-              const qrDiv = document.getElementById('modalQrCodeCanvas');
-              qrDiv.innerHTML = ''; // Clear previous QR code
-              new QRCode(qrDiv, {
-                text: data.qr,
-                width: 300,
-                height: 300,
-                colorDark: '#000000',
-                colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.H
-              });
-              console.log('QR code generated for session:', data.sessionId);
-            } catch (error) {
-              console.error('Error generating QR code:', error);
-              qrContainer.innerHTML = 
-                '<div class="alert alert-danger text-center">' +
-                  '<p>Error generating QR code</p>' +
-                  '<small>' + error.message + '</small>' +
-                '</div>';
-            }
-          } else {
-            console.log('QRCode library not ready, retrying...');
-            setTimeout(generateQR, 100);
-          }
-        };
-        generateQR();
-
-        console.log('QR code received via Device WebSocket:', data.sessionId);
-      } else {
-        qrContainer.innerHTML = 
-          '<div class="alert alert-warning text-center">' +
-            '<p>QR code not available</p>' +
-            '<p class="text-muted">Session: ' + data.sessionId + '</p>' +
-          '</div>';
-      }
+            const generateQR = () => {
+                if (typeof QRCode !== 'undefined') {
+                    try {
+                        const qrDiv = document.getElementById('modalQrCodeCanvas');
+                        qrDiv.innerHTML = '';
+                        new QRCode(qrDiv, {
+                            text: data.qr,
+                            width: 256,
+                            height: 256,
+                            colorDark: '#000000',
+                            colorLight: '#ffffff',
+                            correctLevel: QRCode.CorrectLevel.H
+                        });
+                    } catch (error) {
+                        console.error('Error generating QR code:', error);
+                        qrContainer.innerHTML = `
+                            <div class="inline-flex items-center p-4 rounded-lg bg-red-100 border border-red-200">
+                                <i class="fas fa-exclamation-circle text-red-600 mr-3"></i>
+                                <div>
+                                    <p class="font-medium text-red-800">Error generating QR code</p>
+                                    <p class="text-sm text-red-700">${error.message}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    setTimeout(generateQR, 100);
+                }
+            };
+            generateQR();
+        } else {
+            qrContainer.innerHTML = `
+                <div class="inline-flex items-center p-4 rounded-lg bg-yellow-100 border border-yellow-200">
+                    <i class="fas fa-exclamation-triangle text-yellow-600 mr-3"></i>
+                    <div>
+                        <p class="font-medium text-yellow-800">QR code not available</p>
+                        <p class="text-sm text-yellow-700">Session: ${data.sessionId}</p>
+                    </div>
+                </div>
+            `;
+        }
     }
 
     // WebSocket connection for real-time QR updates
     function connectDeviceWebSocket(sessionId) {
-      if (deviceWs) {
-        console.log('Closing existing WebSocket');
-        deviceWs.close();
-      }
+        if (deviceWs) {
+            deviceWs.close();
+        }
 
-      const wsUrl = WS_BASE_URL + '?token=' + API_TOKEN;
-      console.log('Connecting to WebSocket:', wsUrl);
-      
-      deviceWs = new WebSocket(wsUrl);
+        const wsUrl = WS_BASE_URL + '?token=' + API_TOKEN;
+        deviceWs = new WebSocket(wsUrl);
 
-      deviceWs.onopen = () => {
-        console.log('WebSocket connected for session:', sessionId);
-        deviceReconnectAttempts = 0;
+        deviceWs.onopen = () => {
+            console.log('WebSocket connected for session:', sessionId);
+            deviceReconnectAttempts = 0;
 
-        // Subscribe to session
-        const subscribeMessage = {
-          type: 'subscribe',
-          sessionId: sessionId
+            const subscribeMessage = {
+                type: 'subscribe',
+                sessionId: sessionId
+            };
+            deviceWs.send(JSON.stringify(subscribeMessage));
         };
-        deviceWs.send(JSON.stringify(subscribeMessage));
-        console.log('Subscribed to session:', sessionId);
-      };
 
-      deviceWs.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          console.log('WebSocket message:', data);
+        deviceWs.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                console.log('WebSocket message:', data);
 
-          if (data.sessionId === currentDeviceSession) {
-            switch (data.type) {
-              case 'qr':
-                if (data.qr) {
-                  updateQRModalWithWebSocketData(data);
+                if (data.sessionId === currentDeviceSession) {
+                    switch (data.type) {
+                        case 'qr':
+                            if (data.qr) {
+                                updateQRModalWithWebSocketData(data);
+                            }
+                            break;
+                        case 'connection':
+                        case 'connected':
+                        case 'session_update':
+                            if (data.status === 'connected' || data.type === 'connected') {
+                                closeQRModal();
+                                currentDeviceSession = null;
+                                if (deviceWs) {
+                                    deviceWs.close();
+                                    deviceWs = null;
+                                }
+                                fetchDevices();
+                                showSuccessNotification('Device connected successfully!');
+                            }
+                            break;
+                    }
                 }
-                break;
-              case 'connection':
-              case 'connected':
-              case 'session_update':
-                console.log('Device connection status:', data.status || data.type);
-                if (data.status === 'connected' || data.type === 'connected') {
-                  // Hide QR modal when device connects
-                  hideQRModal();
-                  currentDeviceSession = null;
-                  console.log('Device connected successfully');
-                  // Close device WebSocket
-                  if (deviceWs) {
-                    deviceWs.close();
-                    deviceWs = null;
-                  }
-                  // Refresh sessions list
-                  fetchDevices();
-                  alert('Device connected successfully!');
-                } else if (data.status) {
-                  // Handle other status updates (connecting, pending, etc.)
-                  console.log('Device status:', data.status, { sessionId: data.sessionId });
-                }
-                break;
-              case 'message':
-                console.log('New message received', data.message);
-                break;
+            } catch (error) {
+                console.error('Error parsing WebSocket message:', error);
             }
-          }
-        } catch (error) {
-          console.error('Error parsing WebSocket message:', error);
-        }
-      };
+        };
 
-      deviceWs.onclose = (event) => {
-        console.log('WebSocket disconnected:', event.code, event.reason);
-        
-        if (event.code !== 1000 && currentDeviceSession === sessionId && deviceReconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
-          deviceReconnectAttempts++;
-          const delay = Math.min(1000 * Math.pow(2, deviceReconnectAttempts), 30000);
-          setTimeout(() => connectDeviceWebSocket(sessionId), delay);
-        }
-      };
+        deviceWs.onclose = (event) => {
+            console.log('WebSocket disconnected:', event.code, event.reason);
+            
+            if (event.code !== 1000 && currentDeviceSession === sessionId && deviceReconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                deviceReconnectAttempts++;
+                const delay = Math.min(1000 * Math.pow(2, deviceReconnectAttempts), 30000);
+                setTimeout(() => connectDeviceWebSocket(sessionId), delay);
+            }
+        };
 
-      deviceWs.onerror = (error) => {
-        console.error('WebSocket error:', error);
-      };
+        deviceWs.onerror = (error) => {
+            console.error('WebSocket error:', error);
+        };
     }
 
     // QR Modal handlers
     function handleQRReload() {
-      const deviceId = document.getElementById('reloadQrBtn').dataset.deviceId;
-      const sessionId = document.getElementById('reloadQrBtn').dataset.sessionId;
+        const deviceId = document.getElementById('reloadQrBtn').dataset.deviceId;
+        const sessionId = document.getElementById('reloadQrBtn').dataset.sessionId;
 
-      if (deviceId && sessionId) {
-        const qrContainer = document.getElementById('modalQrContainer');
-        qrContainer.innerHTML = 
-          '<div class="text-center">' +
-            '<div class="spinner-border text-primary" role="status">' +
-              '<span class="visually-hidden">Reloading QR Code...</span>' +
-            '</div>' +
-            '<p>Reloading QR code...</p>' +
-          '</div>';
+        if (deviceId && sessionId) {
+            const qrContainer = document.getElementById('modalQrContainer');
+            qrContainer.innerHTML = `
+                <div class="text-center">
+                    <div class="inline-block p-8 rounded-xl bg-gray-100 mb-4">
+                        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                    </div>
+                    <p class="text-gray-600">Reloading QR code...</p>
+                </div>
+            `;
 
-        // Reconnect WebSocket
-        connectDeviceWebSocket(sessionId);
-      }
+            connectDeviceWebSocket(sessionId);
+        }
     }
 
     function handleQRCancel() {
-      if (currentDeviceSession) {
-        console.log('Cancelling session:', currentDeviceSession);
-        
-        if (deviceWs && deviceWs.readyState === WebSocket.OPEN) {
-          deviceWs.close(1000, 'User cancelled');
-          deviceWs = null;
+        if (currentDeviceSession) {
+            if (deviceWs && deviceWs.readyState === WebSocket.OPEN) {
+                deviceWs.close(1000, 'User cancelled');
+                deviceWs = null;
+            }
+            currentDeviceSession = null;
         }
-        
-        currentDeviceSession = null;
-      }
-
-      const modal = bootstrap.Modal.getInstance(document.getElementById('qrModal'));
-      if (modal) {
-        modal.hide();
-      }
+        closeQRModal();
     }
 
-    function hideQRModal() {
-      const modal = bootstrap.Modal.getInstance(document.getElementById('qrModal'));
-      if (modal) {
-        modal.hide();
-      }
+    // Modal control functions
+    function showQRModal() {
+        const modal = document.getElementById('qrModal');
+        modal.classList.remove('hidden');
+        setTimeout(() => modal.classList.add('show'), 10);
+    }
+
+    function closeQRModal() {
+        const modal = document.getElementById('qrModal');
+        modal.classList.remove('show');
+        setTimeout(() => modal.classList.add('hidden'), 300);
     }
 
     // Delete device function
     async function deleteDevice(deviceId) {
-      if (!confirm('Are you sure you want to delete this device? This action cannot be undone.')) return;
+        if (!confirm('Are you sure you want to delete this device? This action cannot be undone.')) return;
 
-      try {
-        const response = await fetch(API_BASE_URL + '/devices/' + deviceId, {
-          method: 'DELETE',
-          headers: {
-            'X-API-Token': API_TOKEN
-          }
-        });
+        try {
+            const response = await fetch(API_BASE_URL + '/devices/' + deviceId, {
+                method: 'DELETE',
+                headers: {
+                    'X-API-Token': API_TOKEN
+                }
+            });
 
-        const result = await response.json();
-        if (result.success) {
-          alert('Device deleted successfully!');
-          fetchDevices(); // Refresh list
-        } else {
-          alert('Failed to delete device: ' + (result.error || 'Unknown error'));
+            const result = await response.json();
+            if (result.success) {
+                showSuccessNotification('Device deleted successfully!');
+                fetchDevices();
+            } else {
+                showErrorNotification('Failed to delete device: ' + (result.error || 'Unknown error'));
+            }
+        } catch (error) {
+            console.error('Error deleting device:', error);
+            showErrorNotification('Error deleting device: ' + error.message);
         }
-      } catch (error) {
-        console.error('Error deleting device:', error);
-        alert('Error deleting device: ' + error.message);
-      }
     }
 
     // Utility functions
-    function getStatusBadge(status) {
-      switch (status) {
-        case 'connected': return 'bg-success';
-        case 'pending': return 'bg-warning';
-        case 'connecting': return 'bg-info';
-        case 'disconnected': return 'bg-danger';
-        case 'error': return 'bg-danger';
-        default: return 'bg-secondary';
-      }
+    function getStatusClass(status) {
+        switch (status) {
+            case 'connected': return 'connected';
+            case 'pending': return 'pending';
+            case 'connecting': return 'pending';
+            case 'disconnected': return 'disconnected';
+            case 'error': return 'error';
+            default: return '';
+        }
     }
 
-    function getStatusEmoji(status) {
-      switch (status) {
-        case 'connected': return '🟢';
-        case 'pending': return '🟡';
-        case 'connecting': return '🔄';
-        case 'disconnected': return '🔴';
-        case 'error': return '❌';
-        default: return '⚫';
-      }
+    // Notification Functions
+    function showDeviceError(message) {
+        const container = document.getElementById('deviceList');
+        container.innerHTML = `
+            <div class="col-span-full">
+                <div class="inline-flex items-center p-4 rounded-lg bg-red-100 border border-red-200">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                    <div>
+                        <p class="font-medium text-red-800">Error</p>
+                        <p class="text-sm text-red-700">${message}</p>
+                    </div>
+                </div>
+            </div>
+        `;
     }
-  </script>
-  
-  <!-- Bootstrap JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+
+    function showSuccessNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'notification bg-green-100 border border-green-200';
+        notification.innerHTML = `
+            <div class="p-4">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-green-600 mr-3"></i>
+                    <div class="flex-1">
+                        <p class="font-medium text-green-900">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-green-600 hover:text-green-800">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => notification.classList.add('show'), 10);
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    function showErrorNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'notification bg-red-100 border border-red-200';
+        notification.innerHTML = `
+            <div class="p-4">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                    <div class="flex-1">
+                        <p class="font-medium text-red-900">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-red-600 hover:text-red-800">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => notification.classList.add('show'), 10);
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    // Improved error notification with action button
+    function showErrorNotificationWithAction(title, message, actionText, actionCallback) {
+        const notification = document.createElement('div');
+        notification.className = 'notification bg-yellow-50 border border-yellow-200';
+        notification.innerHTML = `
+            <div class="p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-triangle text-yellow-600"></i>
+                    </div>
+                    <div class="ml-3 flex-1">
+                        <h3 class="text-sm font-medium text-yellow-800">${title}</h3>
+                        <div class="mt-2 text-sm text-yellow-700">
+                            <p>${message}</p>
+                        </div>
+                        <div class="mt-3">
+                            <div class="-mx-2 -my-1.5 flex">
+                                <button
+                                    type="button"
+                                    class="error-notification-action-btn px-3 py-1.5 bg-yellow-100 text-yellow-800 text-sm font-medium rounded-lg hover:bg-yellow-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-600 transition-colors"
+                                >
+                                    ${actionText}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ml-3 px-3 py-1.5 bg-yellow-100 text-yellow-800 text-sm font-medium rounded-lg hover:bg-yellow-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-600 transition-colors"
+                                    onclick="this.parentElement.parentElement.parentElement.parentElement.remove()"
+                                >
+                                    Dismiss
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => notification.classList.add('show'), 10);
+        
+        setTimeout(() => {
+            const actionBtn = notification.querySelector('.error-notification-action-btn');
+            if (actionBtn) {
+                actionBtn.addEventListener('click', function() {
+                    if (typeof actionCallback === 'function') {
+                        actionCallback();
+                    }
+                    notification.classList.remove('show');
+                    setTimeout(() => notification.remove(), 300);
+                });
+            }
+        }, 100);
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 8000);
+    }
+
+    // Show existing device information
+    function showExistingDeviceInfo(deviceData) {
+        const notification = document.createElement('div');
+        notification.className = 'notification bg-blue-50 border border-blue-200';
+        notification.innerHTML = `
+            <div class="p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle text-blue-600"></i>
+                    </div>
+                    <div class="ml-3 flex-1">
+                        <h3 class="text-sm font-medium text-blue-800">Existing Device Found</h3>
+                        <div class="mt-2 text-sm text-blue-700">
+                            <p>Device "<strong>${deviceData.alias}</strong>" already exists with status: 
+                                <span class="px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(deviceData.status)}">
+                                    ${deviceData.status}
+                                </span>
+                            </p>
+                            <p class="mt-1">Created: ${new Date(deviceData.createdAt).toLocaleDateString()}</p>
+                            ${deviceData.lastConnection ? 
+                                `<p class="mt-1">Last connection: ${new Date(deviceData.lastConnection).toLocaleDateString()}</p>` : ''}
+                        </div>
+                        <div class="mt-3">
+                            <div class="-mx-2 -my-1.5 flex">
+                                <button
+                                    type="button"
+                                    onclick="scrollToDevice('${deviceData.id}')"
+                                    class="px-3 py-1.5 bg-blue-100 text-blue-800 text-sm font-medium rounded-lg hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 transition-colors"
+                                >
+                                    View Device
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ml-3 px-3 py-1.5 bg-blue-100 text-blue-800 text-sm font-medium rounded-lg hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 transition-colors"
+                                    onclick="this.parentElement.parentElement.parentElement.parentElement.remove()"
+                                >
+                                    Dismiss
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        setTimeout(() => notification.classList.add('show'), 10);
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 8000);
+    }
+
+    function getStatusColor(status) {
+        switch (status) {
+            case 'connected': return 'bg-green-100 text-green-800';
+            case 'pending': return 'bg-yellow-100 text-yellow-800';
+            case 'disconnected': return 'bg-red-100 text-red-800';
+            default: return 'bg-gray-100 text-gray-800';
+        }
+    }
+
+    function scrollToDevice(deviceId) {
+        const deviceElement = document.querySelector(`[data-device-id="${deviceId}"]`);
+        if (deviceElement) {
+            deviceElement.scrollIntoView({ behavior: 'smooth' });
+            deviceElement.classList.add('highlight-pulse');
+            setTimeout(() => deviceElement.classList.remove('highlight-pulse'), 3000);
+        }
+    }
+
+    // Suggest alternative device names
+    function suggestAlternativeNames(existingName) {
+        const suggestions = [
+            `${existingName} 2`,
+            `${existingName} New`,
+            `My ${existingName}`,
+            `${existingName} Device`,
+            `${existingName} ${new Date().getFullYear()}`,
+            `${existingName} ${Math.floor(Math.random() * 100)}`
+        ];
+        
+        const notification = document.createElement('div');
+        notification.className = 'notification bg-indigo-50 border border-indigo-200';
+        notification.innerHTML = `
+            <div class="p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-lightbulb text-indigo-600"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-indigo-800">Name Suggestions</h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-indigo-700">Try one of these names:</p>
+                            <div class="mt-2 flex flex-wrap gap-2">
+                                ${suggestions.map(name => `
+                                    <button
+                                        type="button"
+                                        onclick="useSuggestedName('${name}')"
+                                        class="px-3 py-1.5 bg-indigo-100 text-indigo-800 text-sm font-medium rounded-lg hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-600 transition-colors"
+                                    >
+                                        ${name}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        setTimeout(() => notification.classList.add('show'), 10);
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 10000);
+    }
+
+    function useSuggestedName(name) {
+        document.getElementById('alias').value = name;
+        document.getElementById('alias').focus();
+        
+        // Show success feedback
+        const input = document.getElementById('alias');
+        input.classList.add('border-green-500', 'ring-2', 'ring-green-200');
+        setTimeout(() => {
+            input.classList.remove('border-green-500', 'ring-2', 'ring-green-200');
+        }, 2000);
+    }
+</script>

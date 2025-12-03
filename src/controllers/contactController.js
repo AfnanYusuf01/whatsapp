@@ -27,7 +27,8 @@ export const index = async (req, res) => {
       contacts,
       tags,
       user: req.user,
-      title: 'Contact Management'
+      title: 'Contact Management',
+      currentPage: 'contacts'
     });
   } catch (error) {
     console.error('Error fetching contacts:', error);

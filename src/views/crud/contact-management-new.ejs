@@ -1,0 +1,408 @@
+<div class="app-title">
+    <div>
+        <h1><i class="bi bi-people"></i> Contact Management</h1>
+        <p>Manage your WhatsApp contacts and contact tags</p>
+    </div>
+    <ul class="app-breadcrumb breadcrumb">
+        <li class="breadcrumb-item"><i class="bi bi-house-door fs-6"></i></li>
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active"><a href="#">Contact Management</a></li>
+    </ul>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="tile">
+            <div class="tile-header">
+                <h3 class="tile-title">Contact Management</h3>
+                <div class="tile-header-buttons">
+                    <button onclick="downloadTemplate()" class="btn btn-success btn-sm">
+                        <i class="bi bi-download me-1"></i> Download Template
+                    </button>
+                    <button onclick="openImportModal()" class="btn btn-info btn-sm">
+                        <i class="bi bi-upload me-1"></i> Import CSV
+                    </button>
+                    <button onclick="openCreateModal()" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus me-1"></i> Create Contact
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Alert Messages -->
+            <div id="alert-container" class="mb-3"></div>
+            
+            <div class="tile-body">
+                <% if (contacts.length > 0) { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered" id="contacts-table">
+                            <thead>
+                                <tr>
+                                    <th>Contact</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Tag</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contacts-table-body">
+                                <% contacts.forEach(contact => { %>
+                                    <tr id="contact-row-<%= contact.id %>">
+                                        <td>
+                                            <div>
+                                                <div class="font-weight-bold"><%= contact.name %></div>
+                                                <% if (contact.notes) { %>
+                                                    <div class="text-muted small"><%= contact.notes.substring(0, 50) %><%= contact.notes.length > 50 ? '...' : '' %></div>
+                                                <% } %>
+                                            </div>
+                                        </td>
+                                        <td><%= contact.phone %></td>
+                                        <td><%= contact.email || '-' %></td>
+                                        <td>
+                                            <% if (contact.tag) { %>
+                                                <span class="badge bg-primary">
+                                                    <i class="bi bi-tag me-1"></i><%= contact.tag.name %>
+                                                </span>
+                                            <% } else { %>
+                                                <span class="text-muted">No tag</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <button onclick="viewContact('<%= contact.id %>')" class="btn btn-info btn-sm">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button onclick="editContact('<%= contact.id %>')" class="btn btn-warning btn-sm">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button onclick="deleteContact('<%= contact.id %>')" class="btn btn-danger btn-sm">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } else { %>
+                    <div class="text-center py-5">
+                        <i class="bi bi-people display-1 text-muted"></i>
+                        <h3 class="mt-3">No contacts yet</h3>
+                        <p class="text-muted">Start by creating your first contact.</p>
+                        <button onclick="openCreateModal()" class="btn btn-primary">
+                            <i class="bi bi-plus me-1"></i> Create Contact
+                        </button>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal fade" id="contact-modal" tabindex="-1" role="dialog" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-title">Create Contact</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="contact-form">
+                <div class="modal-body">
+                    <input type="hidden" id="contact-id" name="contact_id">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label" for="name">Name *</label>
+                                <input type="text" id="name" name="name" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label" for="phone">Phone *</label>
+                                <input type="tel" id="phone" name="phone" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label" for="email">Email</label>
+                                <input type="email" id="email" name="email" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label" for="tag_id">Tag</label>
+                                <select id="tag_id" name="tag_id" class="form-control">
+                                    <option value="">Select Tag</option>
+                                    <% tags.forEach(tag => { %>
+                                        <option value="<%= tag.id %>"><%= tag.name %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="control-label" for="notes">Notes</label>
+                                <textarea id="notes" name="notes" rows="3" class="form-control" placeholder="Optional notes about this contact"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal fade" id="view-modal" tabindex="-1" role="dialog" aria-labelledby="view-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="view-modal-title">Contact Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="contact-details"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Import CSV Modal -->
+<div class="modal fade" id="import-modal" tabindex="-1" role="dialog" aria-labelledby="import-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="import-modal-title">Import Contacts from CSV</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Instructions -->
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-info-circle me-2"></i>Instructions:</h6>
+                    <ul class="mb-0">
+                        <li>Download the template first to see the correct format</li>
+                        <li><strong>Required fields:</strong> name, phone</li>
+                        <li><strong>Optional fields:</strong> email, notes, tag_name</li>
+                        <li><strong>Phone format:</strong> Use international format (e.g., 628123456789)</li>
+                        <li><strong>Tag handling:</strong> Tags will be created automatically if they don't exist</li>
+                        <li><strong>File size:</strong> Maximum 5MB</li>
+                        <li><strong>Encoding:</strong> Use UTF-8 encoding for proper character support</li>
+                    </ul>
+                </div>
+                
+                <form id="import-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label class="control-label" for="csv-file">Select CSV File</label>
+                        <input type="file" id="csv-file" name="csv_file" class="form-control" accept=".csv" required>
+                    </div>
+                    
+                    <div class="form-check">
+                        <input type="checkbox" id="skip-duplicates" name="skip_duplicates" class="form-check-input" checked>
+                        <label class="form-check-label" for="skip-duplicates">
+                            Skip duplicate contacts (based on phone number)
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" onclick="importCSV()" class="btn btn-primary">Import</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// JavaScript functions for contact management
+function openCreateModal() {
+    $('#modal-title').text('Create Contact');
+    $('#contact-form')[0].reset();
+    $('#contact-id').val('');
+    $('#contact-modal').modal('show');
+}
+
+function openImportModal() {
+    $('#import-modal').modal('show');
+}
+
+function closeModal() {
+    $('#contact-modal').modal('hide');
+}
+
+function closeViewModal() {
+    $('#view-modal').modal('hide');
+}
+
+function downloadTemplate() {
+    const csvContent = "name,phone,email,notes,tag_name\nJohn Doe,628123456789,john@example.com,Important contact,Work\nJane Smith,628987654321,jane@example.com,Personal contact,Personal";
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'contacts_template.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function showAlert(message, type = 'success') {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    $('#alert-container').html(alertHtml);
+}
+
+// Form submission
+$('#contact-form').on('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const contactId = $('#contact-id').val();
+    const url = contactId ? `/dashboard/contacts/${contactId}` : '/dashboard/contacts';
+    const method = contactId ? 'POST' : 'POST';
+    
+    fetch(url, {
+        method: method,
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message);
+            closeModal();
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showAlert(data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred while saving the contact.', 'danger');
+    });
+});
+
+function viewContact(id) {
+    fetch(`/dashboard/contacts/${id}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const contact = data.contact;
+                const detailsHtml = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Name:</strong> ${contact.name}</p>
+                            <p><strong>Phone:</strong> ${contact.phone}</p>
+                            <p><strong>Email:</strong> ${contact.email || '-'}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Tag:</strong> ${contact.tag ? contact.tag.name : 'No tag'}</p>
+                            <p><strong>Created:</strong> ${new Date(contact.created_at).toLocaleDateString()}</p>
+                            <p><strong>Updated:</strong> ${new Date(contact.updated_at).toLocaleDateString()}</p>
+                        </div>
+                        ${contact.notes ? `
+                        <div class="col-md-12">
+                            <p><strong>Notes:</strong></p>
+                            <p class="text-muted">${contact.notes}</p>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+                $('#contact-details').html(detailsHtml);
+                $('#view-modal').modal('show');
+            } else {
+                showAlert(data.message, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAlert('An error occurred while loading contact details.', 'danger');
+        });
+}
+
+function editContact(id) {
+    fetch(`/dashboard/contacts/${id}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const contact = data.contact;
+                $('#modal-title').text('Edit Contact');
+                $('#contact-id').val(contact.id);
+                $('#name').val(contact.name);
+                $('#phone').val(contact.phone);
+                $('#email').val(contact.email || '');
+                $('#tag_id').val(contact.tag_id || '');
+                $('#notes').val(contact.notes || '');
+                $('#contact-modal').modal('show');
+            } else {
+                showAlert(data.message, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAlert('An error occurred while loading contact details.', 'danger');
+        });
+}
+
+function deleteContact(id) {
+    if (confirm('Are you sure you want to delete this contact?')) {
+        const formData = new FormData();
+        formData.append('_method', 'DELETE');
+        
+        fetch(`/dashboard/contacts/${id}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showAlert(data.message);
+                $(`#contact-row-${id}`).fadeOut();
+            } else {
+                showAlert(data.message, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAlert('An error occurred while deleting the contact.', 'danger');
+        });
+    }
+}
+
+function importCSV() {
+    const formData = new FormData($('#import-form')[0]);
+    
+    fetch('/dashboard/contacts/import', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message);
+            $('#import-modal').modal('hide');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showAlert(data.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred while importing contacts.', 'danger');
+    });
+}
+</script> 

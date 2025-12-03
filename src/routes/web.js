@@ -12,6 +12,7 @@ import * as userSubscriptionController from '../controllers/userSubscriptionCont
 import * as deviceController from '../controllers/deviceController.js';
 import * as messageController from '../controllers/messageController.js';
 import * as fileController from '../controllers/fileController.js';
+import { showAdminDashboard, showAdminPage } from '../controllers/adminController.js';
 
 const router = express.Router();
 
@@ -92,9 +93,14 @@ router.get('/dashboard/files', verifyToken, fileController.index);
 router.get('/dashboard/warmer', verifyToken, (req, res) => {
   res.render('warmer', { 
     title: 'WhatsApp Warmer Service',
-    user: req.user 
+    user: req.user,
+    currentPage: 'warmer'
   });
 });
+
+// Admin Dashboard routes
+router.get('/admin', verifyToken, showAdminDashboard);
+router.get('/admin/:page', verifyToken, showAdminPage);
 
 // Redirect root to dashboard if authenticated, otherwise to login
 router.get('/', (req, res) => {

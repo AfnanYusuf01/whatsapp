@@ -21,7 +21,8 @@ export const index = async (req, res) => {
     res.render('crud/contact-tag-management', { 
       tags,
       user: req.user,
-      title: 'Contact Tag Management'
+      title: 'Contact Tag Management',
+      currentPage: 'contact-tags'
     });
   } catch (error) {
     console.error('Error fetching contact tags:', error);

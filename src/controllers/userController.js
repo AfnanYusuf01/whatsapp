@@ -23,7 +23,8 @@ export const index = async (req, res) => {
     res.render('crud/user-management', { 
       users,
       user: req.user,
-      title: 'User Management'
+      title: 'User Management',
+      currentPage: 'users'
     });
   } catch (error) {
     console.error('Error fetching users:', error);

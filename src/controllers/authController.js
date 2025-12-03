@@ -32,7 +32,8 @@
 
     res.render(template, { 
         user: req.user,
-        title: title
+        title: title,
+        currentPage: 'dashboard'
     });
     };
 

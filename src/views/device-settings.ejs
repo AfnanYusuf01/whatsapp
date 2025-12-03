@@ -1,107 +1,84 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Device Settings - <%= title %></title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <style>
-      .card {
-        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-      }
-      .navbar-brand {
-        font-weight: 600;
-      }
-      .status-connected {
-        color: #198754;
-      }
-      .status-disconnected {
-        color: #dc3545;
-      }
-      .settings-section {
-        margin-bottom: 2rem;
-      }
-      .device-info {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border-radius: 10px;
-        padding: 20px;
-        margin-bottom: 20px;
-      }
-    </style>
-  </head>
-
-  <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-      <div class="container">
-        <a class="navbar-brand" href="/dashboard">
-          <i class="bi bi-arrow-left"></i> Back to Dashboard
-        </a>
-        <span class="navbar-text text-white">Device Settings</span>
-        <div class="d-flex align-items-center">
-          <span class="text-white me-3">Welcome, <%= user.full_name %></span>
-          <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+<div class="app-title">
+    <div>
+        <h1><i class="bi bi-gear"></i> Device Settings</h1>
+        <p>Configure AI settings for device: <strong><%= deviceId %></strong></p>
         </div>
+    <ul class="app-breadcrumb breadcrumb">
+        <li class="breadcrumb-item"><i class="bi bi-house-door fs-6"></i></li>
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/dashboard/devices">Devices</a></li>
+        <li class="breadcrumb-item active"><a href="#">Device Settings</a></li>
+    </ul>
       </div>
-    </nav>
 
-    <div class="container mt-4">
-      <!-- Device Info -->
-      <div class="device-info">
-        <div class="row align-items-center">
-          <div class="col-md-8">
-            <h4><i class="bi bi-phone"></i> Device Settings</h4>
-            <p class="mb-0">Device ID: <strong><%= deviceId %></strong></p>
-            <small>Configure AI settings and business intelligence for this device</small>
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="widget-small primary coloured-icon">
+            <i class="icon bi bi-robot fs-1"></i>
+            <div class="info">
+                <h4>AI Status</h4>
+                <p><b id="aiStatus">Loading...</b></p>
           </div>
-          <div class="col-md-4 text-end">
-            <a href="/dashboard/devices" class="btn btn-outline-light">
-              <i class="bi bi-arrow-left"></i> Back to Devices
-            </a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="widget-small success coloured-icon">
+            <i class="icon bi bi-check-circle fs-1"></i>
+            <div class="info">
+                <h4>Auto Reply</h4>
+                <p><b id="autoReplyStatus">Loading...</b></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="widget-small warning coloured-icon">
+            <i class="icon bi bi-translate fs-1"></i>
+            <div class="info">
+                <h4>Language</h4>
+                <p><b id="languageStatus">Loading...</b></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="widget-small danger coloured-icon">
+            <i class="icon bi bi-cpu fs-1"></i>
+            <div class="info">
+                <h4>Provider</h4>
+                <p><b id="providerStatus">Loading...</b></p>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Tabs Navigation -->
+<!-- Main Content -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="tile">
+            <div class="tile-header">
+                <h3 class="tile-title">
+                    <i class="bi bi-gear me-2"></i>Device Configuration
+                </h3>
+            </div>
+            <div class="tile-body">
+                <!-- Alert Messages -->
+                <div id="alert-container" class="mb-4"></div>
+
+                <!-- Tabs -->
       <ul class="nav nav-tabs mb-4" id="settingsTabs" role="tablist">
         <li class="nav-item" role="presentation">
-          <button
-            class="nav-link active"
-            id="ai-settings-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#ai-settings"
-            type="button"
-            role="tab"
-          >
-            🤖 AI Settings
+                        <button class="nav-link active" id="ai-settings-tab" data-bs-toggle="tab" data-bs-target="#ai-settings" type="button" role="tab">
+                            <i class="bi bi-robot me-1"></i>AI Settings
           </button>
         </li>
         <li class="nav-item" role="presentation">
-          <button
-            class="nav-link"
-            id="business-config-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#business-config"
-            type="button"
-            role="tab"
-          >
-            💼 Business Config
+                        <button class="nav-link" id="business-config-tab" data-bs-toggle="tab" data-bs-target="#business-config" type="button" role="tab">
+                            <i class="bi bi-briefcase me-1"></i>Business Config
           </button>
         </li>
         <li class="nav-item" role="presentation">
-          <button
-            class="nav-link"
-            id="testing-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#testing"
-            type="button"
-            role="tab"
-          >
-            🧪 Testing
+                        <button class="nav-link" id="testing-tab" data-bs-toggle="tab" data-bs-target="#testing" type="button" role="tab">
+                            <i class="bi bi-flask me-1"></i>Testing
           </button>
         </li>
       </ul>
@@ -111,83 +88,41 @@
         <!-- AI Settings Tab -->
         <div class="tab-pane fade show active" id="ai-settings" role="tabpanel">
           <form id="aiSettingsForm">
-            <div class="card settings-section">
-              <div class="card-header">
-                <h5 class="mb-0">🤖 AI Configuration</h5>
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="bi bi-robot me-2"></i>AI Configuration</h5>
               </div>
               <div class="card-body">
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-check form-switch mb-3">
-                      <input
-                        class="form-check-input"
-                        type="checkbox"
-                        id="aiEnabled"
-                        name="aiEnabled"
-                      />
-                      <label class="form-check-label" for="aiEnabled"
-                        >Enable AI Assistant</label
-                      >
+                                                <input class="form-check-input" type="checkbox" id="aiEnabled" name="aiEnabled">
+                                                <label class="form-check-label" for="aiEnabled">Enable AI Assistant</label>
                     </div>
                     <div class="form-check form-switch mb-3">
-                      <input
-                        class="form-check-input"
-                        type="checkbox"
-                        id="aiAutoReply"
-                        name="aiAutoReply"
-                      />
-                      <label class="form-check-label" for="aiAutoReply"
-                        >Auto Reply</label
-                      >
+                                                <input class="form-check-input" type="checkbox" id="aiAutoReply" name="aiAutoReply">
+                                                <label class="form-check-label" for="aiAutoReply">Auto Reply</label>
                     </div>
                     <div class="form-check form-switch mb-3">
-                      <input
-                        class="form-check-input"
-                        type="checkbox"
-                        id="aiTriggerRequired"
-                        name="aiTriggerRequired"
-                      />
-                      <label class="form-check-label" for="aiTriggerRequired"
-                        >Require Triggers
-                        <small class="text-muted"
-                          >(If off, AI responds to any message)</small
-                        ></label
-                      >
+                                                <input class="form-check-input" type="checkbox" id="aiTriggerRequired" name="aiTriggerRequired">
+                                                <label class="form-check-label" for="aiTriggerRequired">
+                                                    Require Triggers
+                                                    <small class="text-muted">(If off, AI responds to any message)</small>
+                                                </label>
                     </div>
                     <div class="form-check form-switch mb-3">
-                      <input
-                        class="form-check-input"
-                        type="checkbox"
-                        id="conversationMemoryEnabled"
-                        name="conversationMemoryEnabled"
-                      />
-                      <label
-                        class="form-check-label"
-                        for="conversationMemoryEnabled"
-                        >Conversation Memory</label
-                      >
+                                                <input class="form-check-input" type="checkbox" id="conversationMemoryEnabled" name="conversationMemoryEnabled">
+                                                <label class="form-check-label" for="conversationMemoryEnabled">Conversation Memory</label>
                     </div>
                   </div>
                   <div class="col-md-6">
                     <div class="mb-3">
                       <label for="aiBotName" class="form-label">Bot Name</label>
-                      <input
-                        type="text"
-                        class="form-control"
-                        id="aiBotName"
-                        name="aiBotName"
-                        placeholder="Assistant"
-                      />
+                                                <input type="text" class="form-control" id="aiBotName" name="aiBotName" placeholder="Assistant">
                     </div>
                     <div class="mb-3">
-                      <label for="aiLanguage" class="form-label"
-                        >Primary Language</label
-                      >
-                      <select
-                        class="form-select"
-                        id="aiLanguage"
-                        name="aiLanguage"
-                      >
+                                                <label for="aiLanguage" class="form-label">Primary Language</label>
+                                                <select class="form-select" id="aiLanguage" name="aiLanguage">
                         <option value="id">Bahasa Indonesia</option>
                         <option value="en">English</option>
                         <option value="ms">Bahasa Melayu</option>
@@ -197,88 +132,46 @@
                 </div>
 
                 <div class="mb-3">
-                  <label for="aiPromptTemplate" class="form-label"
-                    >System Prompt</label
-                  >
-                  <textarea
-                    class="form-control"
-                    id="aiPromptTemplate"
-                    name="aiPromptTemplate"
-                    rows="4"
-                    placeholder="You are a helpful AI assistant..."
-                  ></textarea>
+                                        <label for="aiPromptTemplate" class="form-label">System Prompt</label>
+                                        <textarea class="form-control" id="aiPromptTemplate" name="aiPromptTemplate" rows="4" placeholder="You are a helpful AI assistant..."></textarea>
                 </div>
 
                 <div class="mb-3">
-                  <label for="aiTriggers" class="form-label"
-                    >Trigger Words</label
-                  >
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="aiTriggers"
-                    name="aiTriggers"
-                    placeholder="@help, @support, @ai"
-                  />
-                  <small class="text-muted"
-                    >Comma-separated trigger words</small
-                  >
+                                        <label for="aiTriggers" class="form-label">Trigger Words</label>
+                                        <input type="text" class="form-control" id="aiTriggers" name="aiTriggers" placeholder="@help, @support, @ai">
+                                        <small class="text-muted">Comma-separated trigger words</small>
                 </div>
 
                 <div class="mb-3">
                   <label for="aiRules" class="form-label">AI Rules</label>
-                  <textarea
-                    class="form-control"
-                    id="aiRules"
-                    name="aiRules"
-                    rows="3"
-                    placeholder="- Always be polite&#10;- Provide accurate information&#10;- Escalate complex issues"
-                  ></textarea>
+                                        <textarea class="form-control" id="aiRules" name="aiRules" rows="3" placeholder="- Always be polite&#10;- Provide accurate information&#10;- Escalate complex issues"></textarea>
                 </div>
               </div>
             </div>
 
             <!-- AI Provider Settings -->
-            <div class="card settings-section">
-              <div class="card-header">
-                <h5 class="mb-0">🔀 AI Provider Configuration</h5>
+                            <div class="card mb-4">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="bi bi-gear-wide-connected me-2"></i>AI Provider Configuration</h5>
               </div>
               <div class="card-body">
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-3">
-                      <label for="aiProvider" class="form-label"
-                        >Primary AI Provider</label
-                      >
-                      <select
-                        class="form-select"
-                        id="aiProvider"
-                        name="aiProvider"
-                      >
+                                                <label for="aiProvider" class="form-label">Primary AI Provider</label>
+                                                <select class="form-select" id="aiProvider" name="aiProvider">
                         <option value="openai">🤖 OpenAI (GPT-3.5/4)</option>
-                        <option value="deepseek">
-                          💰 DeepSeek (90% cheaper)
-                        </option>
+                                                    <option value="deepseek">💰 DeepSeek (90% cheaper)</option>
                         <option value="claude">🎯 Claude (High quality)</option>
-                        <option value="gemini">
-                          📚 Gemini (Large context)
-                        </option>
+                                                    <option value="gemini">📚 Gemini (Large context)</option>
                         <option value="groq">⚡ Groq (Ultra-fast)</option>
                       </select>
-                      <small class="text-muted"
-                        >Primary provider for AI responses</small
-                      >
+                                                <small class="text-muted">Primary provider for AI responses</small>
                     </div>
 
                     <div class="mb-3">
-                      <label for="aiFallbackProvider" class="form-label"
-                        >Fallback Provider</label
-                      >
-                      <select
-                        class="form-select"
-                        id="aiFallbackProvider"
-                        name="aiFallbackProvider"
-                      >
+                                                <label for="aiFallbackProvider" class="form-label">Fallback Provider</label>
+                                                <select class="form-select" id="aiFallbackProvider" name="aiFallbackProvider">
                         <option value="">No fallback</option>
                         <option value="openai">🤖 OpenAI</option>
                         <option value="deepseek">💰 DeepSeek</option>
@@ -294,42 +187,19 @@
                       <select class="form-select" id="aiModel" name="aiModel">
                         <option value="">Use provider default</option>
                       </select>
-                      <small class="text-muted"
-                        >Available models for selected provider</small
-                      >
+                                                <small class="text-muted">Available models for selected provider</small>
                     </div>
                   </div>
 
                   <div class="col-md-6">
                     <div class="mb-3">
-                      <label for="aiTemperature" class="form-label"
-                        >🎨 Creativity (Temperature)</label
-                      >
+                                                <label for="aiTemperature" class="form-label">🎨 Creativity (Temperature)</label>
                       <div class="row">
                         <div class="col-8">
-                          <input
-                            type="range"
-                            class="form-range"
-                            id="aiTemperatureRange"
-                            min="0"
-                            max="2"
-                            step="0.1"
-                            value="0.7"
-                            oninput="updateTemperatureValue(this.value)"
-                          />
+                                                        <input type="range" class="form-range" id="aiTemperatureRange" min="0" max="2" step="0.1" value="0.7" oninput="updateTemperatureValue(this.value)">
                         </div>
                         <div class="col-4">
-                          <input
-                            type="number"
-                            class="form-control form-control-sm"
-                            id="aiTemperature"
-                            name="aiTemperature"
-                            min="0"
-                            max="2"
-                            step="0.1"
-                            value="0.7"
-                            onchange="updateTemperatureRange(this.value)"
-                          />
+                                                        <input type="number" class="form-control form-control-sm" id="aiTemperature" name="aiTemperature" min="0" max="2" step="0.1" value="0.7" onchange="updateTemperatureRange(this.value)">
                         </div>
                       </div>
                       <small class="text-muted">
@@ -340,25 +210,15 @@
                     </div>
 
                     <div class="mb-3">
-                      <label for="aiMaxTokens" class="form-label"
-                        >📏 Response Length</label
-                      >
-                      <select
-                        class="form-select"
-                        id="aiMaxTokens"
-                        name="aiMaxTokens"
-                      >
+                                                <label for="aiMaxTokens" class="form-label">📏 Response Length</label>
+                                                <select class="form-select" id="aiMaxTokens" name="aiMaxTokens">
                         <option value="150">🔸 Short (150 tokens)</option>
                         <option value="300">🔹 Medium (300 tokens)</option>
-                        <option value="500" selected>
-                          🔶 Standard (500 tokens)
-                        </option>
+                                                    <option value="500" selected>🔶 Standard (500 tokens)</option>
                         <option value="1000">🔷 Long (1000 tokens)</option>
                         <option value="2000">🔸 Very Long (2000 tokens)</option>
                       </select>
-                      <small class="text-muted"
-                        >Longer responses cost more</small
-                      >
+                                                <small class="text-muted">Longer responses cost more</small>
                     </div>
                   </div>
                 </div>
@@ -382,8 +242,7 @@
                             <strong>Groq:</strong> $0.0001/1K tokens (fast)
                           </div>
                           <div class="col-md-3">
-                            <strong>Gemini:</strong> $0.0001/1K tokens (large
-                            context)
+                                                            <strong>Gemini:</strong> $0.0001/1K tokens (large context)
                           </div>
                         </div>
                       </div>
@@ -395,7 +254,7 @@
 
             <div class="d-grid">
               <button type="submit" class="btn btn-primary">
-                💾 Save AI Settings
+                                    <i class="bi bi-check-circle me-1"></i>Save AI Settings
               </button>
             </div>
           </form>
@@ -404,35 +263,23 @@
         <!-- Business Configuration Tab -->
         <div class="tab-pane fade" id="business-config" role="tabpanel">
           <form id="businessConfigForm">
-            <div class="card settings-section">
-              <div class="card-header">
-                <h5 class="mb-0">💼 Business Intelligence</h5>
+                            <div class="card mb-4">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="bi bi-briefcase me-2"></i>Business Intelligence</h5>
               </div>
               <div class="card-body">
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-3">
-                      <label for="businessType" class="form-label"
-                        >Business Type</label
-                      >
-                      <select
-                        class="form-select"
-                        id="businessType"
-                        name="businessType"
-                      >
+                                                <label for="businessType" class="form-label">Business Type</label>
+                                                <select class="form-select" id="businessType" name="businessType">
                         <option value="">Loading business types...</option>
                       </select>
                     </div>
 
                     <div class="mb-3">
-                      <label for="businessLanguage" class="form-label"
-                        >Template Language</label
-                      >
-                      <select
-                        class="form-select"
-                        id="businessLanguage"
-                        name="businessLanguage"
-                      >
+                                                <label for="businessLanguage" class="form-label">Template Language</label>
+                                                <select class="form-select" id="businessLanguage" name="businessLanguage">
                         <option value="id">Bahasa Indonesia</option>
                         <option value="en">English</option>
                         <option value="ms">Bahasa Melayu</option>
@@ -444,19 +291,11 @@
                     <div class="mb-3">
                       <label class="form-label">Template Actions</label>
                       <div class="d-grid gap-2">
-                        <button
-                          type="button"
-                          class="btn btn-outline-primary"
-                          id="loadBusinessTemplate"
-                        >
-                          🔄 Load Business Template
+                                                    <button type="button" class="btn btn-outline-primary" id="loadBusinessTemplate">
+                                                        <i class="bi bi-arrow-clockwise me-1"></i>Load Business Template
                         </button>
-                        <button
-                          type="button"
-                          class="btn btn-outline-info btn-sm"
-                          id="previewTemplate"
-                        >
-                          👁️ Preview Template
+                                                    <button type="button" class="btn btn-outline-info btn-sm" id="previewTemplate">
+                                                        <i class="bi bi-eye me-1"></i>Preview Template
                         </button>
                         <div id="templateStatus" class="text-muted small">
                           Select business type to load template
@@ -467,71 +306,35 @@
                 </div>
 
                 <div class="mb-3">
-                  <label for="productKnowledge" class="form-label"
-                    >Product Knowledge Base</label
-                  >
-                  <textarea
-                    class="form-control"
-                    id="productKnowledge"
-                    name="productKnowledge"
-                    rows="5"
-                    placeholder="Product catalog, pricing, inventory, specifications..."
-                  ></textarea>
-                  <small class="text-muted"
-                    >Detailed product information, pricing, and policies</small
-                  >
+                                        <label for="productKnowledge" class="form-label">Product Knowledge Base</label>
+                                        <textarea class="form-control" id="productKnowledge" name="productKnowledge" rows="5" placeholder="Product catalog, pricing, inventory, specifications..."></textarea>
+                                        <small class="text-muted">Detailed product information, pricing, and policies</small>
                 </div>
 
                 <div class="mb-3">
-                  <label for="salesScripts" class="form-label"
-                    >Sales Scripts & Responses</label
-                  >
-                  <textarea
-                    class="form-control"
-                    id="salesScripts"
-                    name="salesScripts"
-                    rows="5"
-                    placeholder="Sales scripts, greetings, objection handling..."
-                  ></textarea>
-                  <small class="text-muted"
-                    >Sales strategies, greetings, and closing techniques</small
-                  >
+                                        <label for="salesScripts" class="form-label">Sales Scripts & Responses</label>
+                                        <textarea class="form-control" id="salesScripts" name="salesScripts" rows="5" placeholder="Sales scripts, greetings, objection handling..."></textarea>
+                                        <small class="text-muted">Sales strategies, greetings, and closing techniques</small>
                 </div>
 
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-3">
-                      <label for="upsellStrategies" class="form-label"
-                        >Upsell Strategies</label
-                      >
-                      <textarea
-                        class="form-control"
-                        id="upsellStrategies"
-                        name="upsellStrategies"
-                        rows="3"
-                        placeholder="Cross-selling and upselling techniques..."
-                      ></textarea>
+                                                <label for="upsellStrategies" class="form-label">Upsell Strategies</label>
+                                                <textarea class="form-control" id="upsellStrategies" name="upsellStrategies" rows="3" placeholder="Cross-selling and upselling techniques..."></textarea>
                     </div>
                   </div>
                   <div class="col-md-6">
                     <div class="mb-3">
-                      <label for="objectionHandling" class="form-label"
-                        >Objection Handling</label
-                      >
-                      <textarea
-                        class="form-control"
-                        id="objectionHandling"
-                        name="objectionHandling"
-                        rows="3"
-                        placeholder="Common objections and responses..."
-                      ></textarea>
+                                                <label for="objectionHandling" class="form-label">Objection Handling</label>
+                                                <textarea class="form-control" id="objectionHandling" name="objectionHandling" rows="3" placeholder="Common objections and responses..."></textarea>
                     </div>
                   </div>
                 </div>
 
                 <div class="d-grid">
                   <button type="submit" class="btn btn-success">
-                    💾 Save Business Configuration
+                                            <i class="bi bi-check-circle me-1"></i>Save Business Configuration
                   </button>
                 </div>
               </div>
@@ -542,38 +345,104 @@
         <!-- Testing Tab -->
         <div class="tab-pane fade" id="testing" role="tabpanel">
           <div class="card">
-            <div class="card-header">
-              <h5 class="mb-0">🧪 AI Response Testing</h5>
+                            <div class="card-header bg-warning text-white">
+                                <h5 class="mb-0"><i class="bi bi-flask me-2"></i>AI Response Testing</h5>
             </div>
             <div class="card-body">
               <form id="aiTestForm">
                 <div class="mb-3">
-                  <label for="testMessage" class="form-label"
-                    >Test Message</label
-                  >
-                  <textarea
-                    class="form-control"
-                    id="testMessage"
-                    name="testMessage"
-                    rows="3"
-                    placeholder="Type a message to test AI response..."
-                  ></textarea>
+                                        <label for="testMessage" class="form-label">Test Message</label>
+                                        <textarea class="form-control" id="testMessage" name="testMessage" rows="3" placeholder="Type a message to test AI response..."></textarea>
                 </div>
                 <div class="mb-3">
                   <button type="submit" class="btn btn-primary">
-                    🔮 Test AI Response
+                                            <i class="bi bi-play-circle me-1"></i>Test AI Response
                   </button>
                 </div>
                 <div id="testResult" class="mt-3"></div>
               </form>
+                            </div>
+                        </div>
+                    </div>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+.card {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    border-radius: 8px 8px 0 0 !important;
+    border: none;
+}
+
+.nav-tabs .nav-link {
+    border-radius: 8px 8px 0 0;
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: #667eea;
+    color: white;
+    border: none;
+}
+
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+    color: white;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+}
+
+.form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+
+.form-range::-webkit-slider-thumb {
+    background: #667eea;
+}
+
+.form-range::-moz-range-thumb {
+    background: #667eea;
+}
+</style>
 
     <script>
       // Configuration
@@ -589,30 +458,14 @@
         initializeProviderModels();
 
         // Event listeners
-        document
-          .getElementById("businessType")
-          .addEventListener("change", onBusinessTypeChange);
-        document
-          .getElementById("businessLanguage")
-          .addEventListener("change", onBusinessTypeChange);
-        document
-          .getElementById("loadBusinessTemplate")
-          .addEventListener("click", loadSelectedTemplate);
-        document
-          .getElementById("previewTemplate")
-          .addEventListener("click", previewSelectedTemplate);
-        document
-          .getElementById("aiSettingsForm")
-          .addEventListener("submit", updateDeviceAI);
-        document
-          .getElementById("businessConfigForm")
-          .addEventListener("submit", saveBusinessConfig);
-        document
-          .getElementById("aiTestForm")
-          .addEventListener("submit", testAIResponse);
-        document
-          .getElementById("aiProvider")
-          .addEventListener("change", onProviderChange);
+    document.getElementById("businessType").addEventListener("change", onBusinessTypeChange);
+    document.getElementById("businessLanguage").addEventListener("change", onBusinessTypeChange);
+    document.getElementById("loadBusinessTemplate").addEventListener("click", loadSelectedTemplate);
+    document.getElementById("previewTemplate").addEventListener("click", previewSelectedTemplate);
+    document.getElementById("aiSettingsForm").addEventListener("submit", updateDeviceAI);
+    document.getElementById("businessConfigForm").addEventListener("submit", saveBusinessConfig);
+    document.getElementById("aiTestForm").addEventListener("submit", testAIResponse);
+    document.getElementById("aiProvider").addEventListener("change", onProviderChange);
       });
 
       // Load available business types
@@ -623,8 +476,7 @@
 
           if (data.success) {
             const select = document.getElementById("businessType");
-            select.innerHTML =
-              '<option value="">Select business type...</option>';
+            select.innerHTML = '<option value="">Select business type...</option>';
 
             data.businessTypes.forEach((type) => {
               const option = document.createElement("option");
@@ -660,17 +512,13 @@
         const language = document.getElementById("businessLanguage").value;
 
         if (!businessType) {
-          document.getElementById("templateStatus").textContent =
-            "Please select a business type first";
+        document.getElementById("templateStatus").textContent = "Please select a business type first";
           return;
         }
 
         try {
-          document.getElementById("templateStatus").textContent =
-            "Loading template...";
-          const response = await fetch(
-            `${BUSINESS_API_URL}/${businessType}/${language}`
-          );
+        document.getElementById("templateStatus").textContent = "Loading template...";
+        const response = await fetch(`${BUSINESS_API_URL}/${businessType}/${language}`);
           const data = await response.json();
 
           if (data.success && data.template) {
@@ -678,49 +526,34 @@
 
             // Fill form fields with template data
             document.getElementById("aiBotName").value = template.botName || "";
-            document.getElementById("aiPromptTemplate").value =
-              template.prompt || "";
-            document.getElementById("productKnowledge").value =
-              template.productKnowledge || "";
-            document.getElementById("salesScripts").value =
-              template.salesScripts || "";
-            document.getElementById("aiRules").value =
-              template.businessRules || "";
-            document.getElementById("aiTriggers").value =
-              template.triggers || "";
+            document.getElementById("aiPromptTemplate").value = template.prompt || "";
+            document.getElementById("productKnowledge").value = template.productKnowledge || "";
+            document.getElementById("salesScripts").value = template.salesScripts || "";
+            document.getElementById("aiRules").value = template.businessRules || "";
+            document.getElementById("aiTriggers").value = template.triggers || "";
 
             // Fill additional template fields if they exist
             if (document.getElementById("upsellStrategies")) {
-              document.getElementById("upsellStrategies").value =
-                typeof template.upsellStrategies === "object"
-                  ? Object.entries(template.upsellStrategies || {})
-                      .map(([key, value]) => `${key}: ${value}`)
-                      .join("\n")
+                document.getElementById("upsellStrategies").value = typeof template.upsellStrategies === "object" 
+                    ? Object.entries(template.upsellStrategies || {}).map(([key, value]) => `${key}: ${value}`).join("\n")
                   : template.upsellStrategies || "";
             }
             if (document.getElementById("objectionHandling")) {
-              document.getElementById("objectionHandling").value =
-                typeof template.objectionHandling === "object"
-                  ? Object.entries(template.objectionHandling || {})
-                      .map(([key, value]) => `${key}: ${value}`)
-                      .join("\n")
+                document.getElementById("objectionHandling").value = typeof template.objectionHandling === "object"
+                    ? Object.entries(template.objectionHandling || {}).map(([key, value]) => `${key}: ${value}`).join("\n")
                   : template.objectionHandling || "";
             }
 
             document.getElementById("templateStatus").innerHTML = `
               <span class="text-success">✅ Template loaded successfully!</span><br>
-              <small>${formatBusinessType(businessType)} - ${getLanguageName(
-              language
-            )}</small>
+                <small>${formatBusinessType(businessType)} - ${getLanguageName(language)}</small>
             `;
           } else {
-            document.getElementById("templateStatus").textContent =
-              "Template not found for this business type and language";
+            document.getElementById("templateStatus").textContent = "Template not found for this business type and language";
           }
         } catch (error) {
           console.error("Failed to load template:", error);
-          document.getElementById("templateStatus").textContent =
-            "Failed to load template";
+        document.getElementById("templateStatus").textContent = "Failed to load template";
         }
       }
 
@@ -740,14 +573,12 @@
         const language = document.getElementById("businessLanguage").value;
 
         if (!businessType) {
-          alert("Please select a business type first");
+        showAlert("Please select a business type first", "error");
           return;
         }
 
         try {
-          const response = await fetch(
-            `${BUSINESS_API_URL}/${businessType}/${language}`
-          );
+        const response = await fetch(`${BUSINESS_API_URL}/${businessType}/${language}`);
           const data = await response.json();
 
           if (data.success && data.template) {
@@ -761,40 +592,17 @@
                       <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                      <h6><strong>Business Type:</strong> ${formatBusinessType(
-                        businessType
-                      )}</h6>
-                      <h6><strong>Language:</strong> ${getLanguageName(
-                        language
-                      )}</h6>
+                                <h6><strong>Business Type:</strong> ${formatBusinessType(businessType)}</h6>
+                                <h6><strong>Language:</strong> ${getLanguageName(language)}</h6>
                       <hr>
                       <h6>🤖 Bot Name:</h6>
-                      <p class="small">${
-                        template.botName || "Not specified"
-                      }</p>
+                                <p class="small">${template.botName || "Not specified"}</p>
                       <h6>📝 Prompt:</h6>
-                      <p class="small">${(
-                        template.prompt || "Not specified"
-                      ).substring(0, 200)}${
-              template.prompt && template.prompt.length > 200 ? "..." : ""
-            }</p>
+                                <p class="small">${(template.prompt || "Not specified").substring(0, 200)}${template.prompt && template.prompt.length > 200 ? "..." : ""}</p>
                       <h6>📦 Product Knowledge:</h6>
-                      <p class="small">${(
-                        template.productKnowledge || "Not specified"
-                      ).substring(0, 200)}${
-              template.productKnowledge &&
-              template.productKnowledge.length > 200
-                ? "..."
-                : ""
-            }</p>
+                                <p class="small">${(template.productKnowledge || "Not specified").substring(0, 200)}${template.productKnowledge && template.productKnowledge.length > 200 ? "..." : ""}</p>
                       <h6>💬 Sales Scripts:</h6>
-                      <p class="small">${(
-                        template.salesScripts || "Not specified"
-                      ).substring(0, 200)}${
-              template.salesScripts && template.salesScripts.length > 200
-                ? "..."
-                : ""
-            }</p>
+                                <p class="small">${(template.salesScripts || "Not specified").substring(0, 200)}${template.salesScripts && template.salesScripts.length > 200 ? "..." : ""}</p>
                     </div>
                     <div class="modal-footer">
                       <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="loadSelectedTemplate()">
@@ -808,9 +616,7 @@
             `;
 
             // Remove existing modal if any
-            const existingModal = document.getElementById(
-              "templatePreviewModal"
-            );
+            const existingModal = document.getElementById("templatePreviewModal");
             if (existingModal) {
               existingModal.remove();
             }
@@ -819,34 +625,28 @@
             document.body.insertAdjacentHTML("beforeend", previewHtml);
 
             // Show modal
-            const modal = new bootstrap.Modal(
-              document.getElementById("templatePreviewModal")
-            );
+            const modal = new bootstrap.Modal(document.getElementById("templatePreviewModal"));
             modal.show();
           } else {
-            alert("Template not found for this business type and language");
+            showAlert("Template not found for this business type and language", "error");
           }
         } catch (error) {
           console.error("Failed to preview template:", error);
-          alert("Failed to preview template");
+        showAlert("Failed to preview template", "error");
         }
       }
 
       // Handle business type change
       function onBusinessTypeChange() {
-        document.getElementById("templateStatus").textContent =
-          "Click 'Load Business Template' to apply selected template";
+    document.getElementById("templateStatus").textContent = "Click 'Load Business Template' to apply selected template";
       }
 
       // Load device AI settings
       async function loadDeviceAI() {
         try {
-          const response = await fetch(
-            `${API_BASE_URL}/devices/${DEVICE_ID}/settings/ai`,
-            {
+        const response = await fetch(`${API_BASE_URL}/devices/${DEVICE_ID}/settings/ai`, {
               headers: { "X-API-Token": API_TOKEN },
-            }
-          );
+        });
 
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -867,12 +667,8 @@
           document.getElementById("aiMaxTokens").value = data.aiMaxTokens || 500;
           document.getElementById("aiTemperature").value = data.aiTemperature || 0.7;
           document.getElementById("aiPromptTemplate").value = data.aiPromptTemplate || "";
-          document.getElementById("aiTriggers").value = data.aiTriggers
-            ? data.aiTriggers.join(", ")
-            : "";
-          document.getElementById("aiRules").value = data.aiRules
-            ? data.aiRules.join("\n")
-            : "";
+        document.getElementById("aiTriggers").value = data.aiTriggers ? data.aiTriggers.join(", ") : "";
+        document.getElementById("aiRules").value = data.aiRules ? data.aiRules.join("\n") : "";
 
           // AI Provider settings
           document.getElementById("aiProvider").value = data.aiProvider || "openai";
@@ -895,26 +691,32 @@
 
           // Additional business fields
           if (document.getElementById("upsellStrategies")) {
-            document.getElementById("upsellStrategies").value =
-              typeof data.upsellStrategies === "object"
-                ? Object.entries(data.upsellStrategies || {})
-                    .map(([key, value]) => `${key}: ${value}`)
-                    .join("\n")
+            document.getElementById("upsellStrategies").value = typeof data.upsellStrategies === "object"
+                ? Object.entries(data.upsellStrategies || {}).map(([key, value]) => `${key}: ${value}`).join("\n")
                 : data.upsellStrategies || "";
           }
           if (document.getElementById("objectionHandling")) {
-            document.getElementById("objectionHandling").value =
-              typeof data.objectionHandling === "object"
-                ? Object.entries(data.objectionHandling || {})
-                    .map(([key, value]) => `${key}: ${value}`)
-                    .join("\n")
+            document.getElementById("objectionHandling").value = typeof data.objectionHandling === "object"
+                ? Object.entries(data.objectionHandling || {}).map(([key, value]) => `${key}: ${value}`).join("\n")
                 : data.objectionHandling || "";
           }
+
+        // Update stats
+        updateStats(data);
 
           console.log("✅ Device AI settings loaded");
         } catch (error) {
           console.error("Failed to load device AI settings:", error);
-        }
+        showAlert("Failed to load device settings", "error");
+    }
+}
+
+// Update stats display
+function updateStats(data) {
+    document.getElementById("aiStatus").textContent = data.aiEnabled ? "Enabled" : "Disabled";
+    document.getElementById("autoReplyStatus").textContent = data.aiAutoReply ? "Enabled" : "Disabled";
+    document.getElementById("languageStatus").textContent = getLanguageName(data.aiLanguage || "id");
+    document.getElementById("providerStatus").textContent = data.aiProvider || "OpenAI";
       }
 
       // Update device AI settings
@@ -934,16 +736,8 @@
           aiMaxTokens: parseInt(formData.get("aiMaxTokens")),
           aiTemperature: parseFloat(formData.get("aiTemperature")),
           aiPromptTemplate: formData.get("aiPromptTemplate"),
-          aiTriggers: formData
-            .get("aiTriggers")
-            .split(",")
-            .map((t) => t.trim())
-            .filter((t) => t),
-          aiRules: formData
-            .get("aiRules")
-            .split("\n")
-            .map((r) => r.trim())
-            .filter((r) => r),
+        aiTriggers: formData.get("aiTriggers").split(",").map(t => t.trim()).filter(t => t),
+        aiRules: formData.get("aiRules").split("\n").map(r => r.trim()).filter(r => r),
           // AI Provider settings
           aiProvider: formData.get("aiProvider"),
           aiFallbackProvider: formData.get("aiFallbackProvider"),
@@ -951,33 +745,29 @@
           productKnowledge: formData.get("productKnowledge"),
           salesScripts: formData.get("salesScripts"),
           businessType: formData.get("businessType"),
-          upsellStrategies:
-            document.getElementById("upsellStrategies")?.value || "",
-          objectionHandling:
-            document.getElementById("objectionHandling")?.value || "",
+        upsellStrategies: document.getElementById("upsellStrategies")?.value || "",
+        objectionHandling: document.getElementById("objectionHandling")?.value || "",
         };
 
         try {
-          const response = await fetch(
-            `${API_BASE_URL}/devices/${DEVICE_ID}/settings/ai`,
-            {
+        const response = await fetch(`${API_BASE_URL}/devices/${DEVICE_ID}/settings/ai`, {
               method: "PUT",
               headers: {
                 "Content-Type": "application/json",
                 "X-API-Token": API_TOKEN,
               },
               body: JSON.stringify(settings),
-            }
-          );
+        });
 
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
           const result = await response.json();
-          alert("✅ AI settings updated successfully!");
+        showAlert("✅ AI settings updated successfully!", "success");
+        updateStats(settings);
           console.log("AI settings updated:", result);
         } catch (error) {
           console.error("Failed to update AI settings:", error);
-          alert("❌ Failed to update AI settings");
+        showAlert("❌ Failed to update AI settings", "error");
         }
       }
 
@@ -989,31 +779,26 @@
           productKnowledge: document.getElementById("productKnowledge").value,
           salesScripts: document.getElementById("salesScripts").value,
           businessType: document.getElementById("businessType").value,
-          upsellStrategies:
-            document.getElementById("upsellStrategies")?.value || "",
-          objectionHandling:
-            document.getElementById("objectionHandling")?.value || "",
+        upsellStrategies: document.getElementById("upsellStrategies")?.value || "",
+        objectionHandling: document.getElementById("objectionHandling")?.value || "",
         };
 
         try {
-          const response = await fetch(
-            `${API_BASE_URL}/devices/${DEVICE_ID}/settings/ai`,
-            {
+        const response = await fetch(`${API_BASE_URL}/devices/${DEVICE_ID}/settings/ai`, {
               method: "PUT",
               headers: {
                 "Content-Type": "application/json",
                 "X-API-Token": API_TOKEN,
               },
               body: JSON.stringify(settings),
-            }
-          );
+        });
 
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-          alert("✅ Business configuration saved successfully!");
+        showAlert("✅ Business configuration saved successfully!", "success");
         } catch (error) {
           console.error("Failed to save business config:", error);
-          alert("❌ Failed to save business configuration");
+        showAlert("❌ Failed to save business configuration", "error");
         }
       }
 
@@ -1023,13 +808,12 @@
 
         const message = document.getElementById("testMessage").value.trim();
         if (!message) {
-          alert("Please enter a test message");
+        showAlert("Please enter a test message", "error");
           return;
         }
 
         const resultDiv = document.getElementById("testResult");
-        resultDiv.innerHTML =
-          '<div class="text-muted">🤖 Testing AI response...</div>';
+    resultDiv.innerHTML = '<div class="text-muted">🤖 Testing AI response...</div>';
 
         try {
           const response = await fetch(`${API_BASE_URL}/test-ai`, {
@@ -1068,9 +852,7 @@
             resultDiv.innerHTML = `
               <div class="alert alert-warning">
                 <h6>⚠️ No AI Response:</h6>
-                <p class="mb-0">${
-                  result.message || "AI did not generate a response"
-                }</p>
+                    <p class="mb-0">${result.message || "AI did not generate a response"}</p>
               </div>
             `;
           }
@@ -1100,14 +882,8 @@
           { value: "deepseek-math", label: "DeepSeek Math (Mathematics)" },
         ],
         claude: [
-          {
-            value: "claude-3-5-sonnet-20241022",
-            label: "Claude 3.5 Sonnet (Latest)",
-          },
-          {
-            value: "claude-3-5-haiku-20241022",
-            label: "Claude 3.5 Haiku (Fast)",
-          },
+        { value: "claude-3-5-sonnet-20241022", label: "Claude 3.5 Sonnet (Latest)" },
+        { value: "claude-3-5-haiku-20241022", label: "Claude 3.5 Haiku (Fast)" },
           { value: "claude-3-opus-20240229", label: "Claude 3 Opus (Premium)" },
         ],
         gemini: [
@@ -1116,15 +892,9 @@
           { value: "gemini-pro", label: "Gemini Pro (Standard)" },
         ],
         groq: [
-          {
-            value: "llama-3.1-70b-versatile",
-            label: "Llama 3.1 70B (Versatile)",
-          },
+        { value: "llama-3.1-70b-versatile", label: "Llama 3.1 70B (Versatile)" },
           { value: "llama-3.1-8b-instant", label: "Llama 3.1 8B (Ultra Fast)" },
-          {
-            value: "mixtral-8x7b-32768",
-            label: "Mixtral 8x7B (Large Context)",
-          },
+        { value: "mixtral-8x7b-32768", label: "Mixtral 8x7B (Large Context)" },
           { value: "gemma2-9b-it", label: "Gemma2 9B (Efficient)" },
         ],
       };
@@ -1140,8 +910,7 @@
         const modelSelect = document.getElementById("aiModel");
 
         // Clear existing options
-        modelSelect.innerHTML =
-          '<option value="">Use provider default</option>';
+    modelSelect.innerHTML = '<option value="">Use provider default</option>';
 
         if (provider && AI_MODELS[provider]) {
           AI_MODELS[provider].forEach((model) => {
@@ -1163,6 +932,26 @@
         document.getElementById("aiTemperature").value = value;
         document.getElementById("aiTemperatureRange").value = value;
       }
+
+// Show alert function
+function showAlert(message, type) {
+    const alertContainer = document.getElementById("alert-container");
+    const alertClass = type === "success" ? "alert-success" : "alert-danger";
+    
+    alertContainer.innerHTML = `
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+            <i class="bi bi-${type === "success" ? "check-circle" : "exclamation-triangle"} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    
+    setTimeout(() => {
+        const alert = alertContainer.querySelector(".alert");
+        if (alert) {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }
+    }, 5000);
+}
     </script>
-  </body>
-</html> 

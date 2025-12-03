@@ -75,6 +75,14 @@ router.get('/whatsapp/files/stats', getFileStats);
 router.get('/whatsapp/files', getFiles);
 router.get('/whatsapp/files/:fileId/preview', previewFile);
 
+// Additional File Management API routes (without whatsapp prefix for frontend compatibility)
+router.post('/files/upload', uploadFile);
+router.delete('/files/:fileId', deleteFile);
+router.get('/files/stats', getFileStats);
+router.get('/files', getFiles);
+router.get('/files/:fileId', getFiles);
+router.get('/files/:fileId/preview', previewFile);
+
 // Warmer Service API routes
 router.get('/warmer/devices', getWarmerDevices);
 router.get('/warmer/campaigns', getWarmerCampaigns);

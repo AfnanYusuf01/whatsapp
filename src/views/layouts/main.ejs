@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Admin Panel</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Additional CSS for specific pages -->
+    <% if (typeof additionalCSS !== 'undefined' && additionalCSS) { %>
+        <% additionalCSS.forEach(function(css) { %>
+            <link rel="stylesheet" type="text/css" href="<%= css %>">
+        <% }); %>
+    <% } %>
+    
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --primary-color: #3b82f6;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 40;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        
+        .header {
+            height: var(--header-height);
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        .menu-item {
+            color: #94a3b8;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-item.active {
+            color: white;
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background: var(--primary-color);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        .dropdown-menu {
+            animation: fadeIn 0.2s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-avatar {
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar-toggle {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Sidebar -->
+    <aside class="sidebar text-white">
+        <div class="p-6">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3 mb-8">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                    <i class="fab fa-whatsapp text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold">WhatsApp Admin</h2>
+                    <p class="text-xs text-gray-400">Management Panel</p>
+                </div>
+            </div>
+            
+            <!-- User Profile -->
+            <% if (typeof user !== 'undefined' && user) { %>
+            <div class="flex items-center space-x-4 p-4 rounded-lg bg-gradient-to-r from-gray-800 to-gray-900 mb-6">
+                <div class="relative">
+                    <img class="w-12 h-12 rounded-full user-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=<%= user.email %>" alt="User Avatar">
+                    <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-gray-800"></div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium truncate"><%= user.full_name || 'User' %></p>
+                    <p class="text-xs text-gray-400 truncate"><%= user.role ? user.role.replace('_', ' ') : 'User' %></p>
+                </div>
+            </div>
+            <% } %>
+            
+            <!-- Navigation Menu -->
+            <nav class="space-y-1">
+                <!-- Dashboard -->
+                <a href="/dashboard" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-lg <%= (typeof currentPage !== 'undefined' && currentPage === 'dashboard') ? 'active' : '' %>">
+                    <i class="fas fa-tachometer-alt w-5 text-center"></i>
+                    <span>Dashboard</span>
+                </a>
+                
+                <!-- Device Management -->
+                <a href="/dashboard/devices" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-lg <%= (typeof currentPage !== 'undefined' && currentPage === 'devices') ? 'active' : '' %>">
+                    <i class="fas fa-mobile-alt w-5 text-center"></i>
+                    <span>Device Management</span>
+                </a>
+                
+                <!-- Message Management -->
+                <a href="/dashboard/messages" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-lg <%= (typeof currentPage !== 'undefined' && currentPage === 'messages') ? 'active' : '' %>">
+                    <i class="fas fa-comment-alt w-5 text-center"></i>
+                    <span>Messages</span>
+                </a>
+                
+                <!-- File Management -->
+                <a href="/dashboard/files" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-lg <%= (typeof currentPage !== 'undefined' && currentPage === 'files') ? 'active' : '' %>">
+                    <i class="fas fa-folder w-5 text-center"></i>
+                    <span>File Management</span>
+                </a>
+                
+                <!-- Warmer Service -->
+                <a href="/dashboard/warmer" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-lg <%= (typeof currentPage !== 'undefined' && currentPage === 'warmer') ? 'active' : '' %>">
+                    <i class="fas fa-fire w-5 text-center"></i>
+                    <span>Warmer Service</span>
+                </a>
+                
+                <!-- Contact Management Dropdown -->
+                <div class="space-y-1">
+                    <div class="menu-item flex items-center justify-between px-4 py-3 rounded-lg cursor-pointer hover:bg-gray-800">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-users w-5 text-center"></i>
+                            <span>Contact Management</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </div>
+                    <div class="ml-8 space-y-1">
+                        <a href="/dashboard/contacts" class="menu-item flex items-center space-x-3 px-4 py-2 rounded-lg text-sm <%= (typeof currentPage !== 'undefined' && currentPage === 'contacts') ? 'active' : '' %>">
+                            <i class="fas fa-circle text-[6px]"></i>
+                            <span>Manage Contacts</span>
+                        </a>
+                        <a href="/dashboard/contact-tags" class="menu-item flex items-center space-x-3 px-4 py-2 rounded-lg text-sm <%= (typeof currentPage !== 'undefined' && currentPage === 'contact-tags') ? 'active' : '' %>">
+                            <i class="fas fa-circle text-[6px]"></i>
+                            <span>Contact Tags</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <% if (typeof user !== 'undefined' && user && (user.role === 'SUPER_ADMIN' || user.role === 'ADMIN_GLOBAL')) { %>
+                <!-- User Management -->
+                <a href="/dashboard/users" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-lg <%= (typeof currentPage !== 'undefined' && currentPage === 'users') ? 'active' : '' %>">
+                    <i class="fas fa-user-cog w-5 text-center"></i>
+                    <span>User Management</span>
+                </a>
+                
+                <!-- Agency Management -->
+                <a href="/dashboard/agencies" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-lg <%= (typeof currentPage !== 'undefined' && currentPage === 'agencies') ? 'active' : '' %>">
+                    <i class="fas fa-building w-5 text-center"></i>
+                    <span>Agency Management</span>
+                </a>
+                <% } %>
+                
+                <% if (typeof user !== 'undefined' && user && (user.role === 'SUPER_ADMIN' || user.role === 'ADMIN_GLOBAL' || user.role === 'AGENCY')) { %>
+                <!-- Subscription Dropdown -->
+                <div class="space-y-1">
+                    <div class="menu-item flex items-center justify-between px-4 py-3 rounded-lg cursor-pointer hover:bg-gray-800">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-credit-card w-5 text-center"></i>
+                            <span>Subscription</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </div>
+                    <div class="ml-8 space-y-1">
+                        <a href="/dashboard/subscriptions" class="menu-item flex items-center space-x-3 px-4 py-2 rounded-lg text-sm <%= (typeof currentPage !== 'undefined' && currentPage === 'subscriptions') ? 'active' : '' %>">
+                            <i class="fas fa-circle text-[6px]"></i>
+                            <span>Manage Subscriptions</span>
+                        </a>
+                        <a href="/dashboard/user-subscriptions" class="menu-item flex items-center space-x-3 px-4 py-2 rounded-lg text-sm <%= (typeof currentPage !== 'undefined' && currentPage === 'user-subscriptions') ? 'active' : '' %>">
+                            <i class="fas fa-circle text-[6px]"></i>
+                            <span>User Subscriptions</span>
+                        </a>
+                    </div>
+                </div>
+                <% } %>
+            </nav>
+            
+            <!-- Sidebar Footer -->
+            <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-gray-800">
+                <div class="text-center">
+                    <p class="text-xs text-gray-500 mb-2">v2.1.0 • Last Updated</p>
+                    <div class="flex items-center justify-center space-x-2">
+                        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-xs text-green-400">System Online</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header flex items-center justify-between px-6">
+            <!-- Left Section -->
+            <div class="flex items-center space-x-4">
+                <button class="sidebar-toggle p-2 rounded-lg hover:bg-gray-100 lg:hidden">
+                    <i class="fas fa-bars text-gray-600"></i>
+                </button>
+                
+                <!-- Search -->
+                <div class="relative hidden md:block">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-search text-gray-400"></i>
+                    </div>
+                    <input type="text" class="pl-10 pr-4 py-2 w-64 lg:w-80 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none transition-all" placeholder="Search dashboard...">
+                </div>
+            </div>
+            
+            <!-- Right Section -->
+            <div class="flex items-center space-x-4">
+                <!-- Notifications -->
+                <div class="relative">
+                    <button class="p-2 rounded-full hover:bg-gray-100 relative">
+                        <i class="fas fa-bell text-gray-600"></i>
+                        <span class="notification-badge">4</span>
+                    </button>
+                </div>
+                
+                <!-- User Menu -->
+                <div class="relative">
+                    <button class="flex items-center space-x-3 focus:outline-none">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-right hidden lg:block">
+                                <p class="text-sm font-medium text-gray-900"><%= user ? user.full_name : 'User' %></p>
+                                <p class="text-xs text-gray-500"><%= user ? user.role.replace('_', ' ') : 'User' %></p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold">
+                                <%= user ? user.full_name.charAt(0).toUpperCase() : 'U' %>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <!-- Dropdown Menu -->
+                    <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2 hidden dropdown-menu">
+                        <a href="/dashboard/profile" class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-user-circle w-5"></i>
+                            <span>Profile</span>
+                        </a>
+                        <a href="/dashboard/settings" class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-cog w-5"></i>
+                            <span>Settings</span>
+                        </a>
+                        <div class="border-t border-gray-200 my-1"></div>
+                        <a href="/logout" class="flex items-center space-x-3 px-4 py-2 text-red-600 hover:bg-red-50">
+                            <i class="fas fa-sign-out-alt w-5"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content Area -->
+        <main class="p-6">
+            <%- body %>
+        </main>
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Additional JavaScript for specific pages -->
+    <% if (typeof additionalJS !== 'undefined' && additionalJS) { %>
+        <% additionalJS.forEach(function(js) { %>
+            <script src="<%= js %>"></script>
+        <% }); %>
+    <% } %>
+    
+    <!-- Page specific javascripts -->
+    <% if (typeof pageScript !== 'undefined' && pageScript) { %>
+        <script type="text/javascript">
+            <%- pageScript %>
+        </script>
+    <% } %>
+    
+    <script>
+        // Toggle sidebar on mobile
+        $('.sidebar-toggle').on('click', function() {
+            $('.sidebar').toggleClass('active');
+        });
+        
+        // Toggle dropdown menus
+        $('.relative button').on('click', function() {
+            $(this).siblings('.dropdown-menu').toggleClass('hidden');
+        });
+        
+        // Toggle contact management menu
+        $('.menu-item + .space-y-1 > div:first-child').on('click', function() {
+            $(this).find('i:last-child').toggleClass('rotate-180');
+            $(this).next().slideToggle(200);
+        });
+        
+        // Toggle subscription menu
+        $('.space-y-1 > div:first-child').last().on('click', function() {
+            $(this).find('i:last-child').toggleClass('rotate-180');
+            $(this).next().slideToggle(200);
+        });
+        
+        // Close dropdowns when clicking outside
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('.relative').length) {
+                $('.dropdown-menu').addClass('hidden');
+            }
+        });
+        
+        // Add rotate-180 class for dropdown arrow animation
+        const style = document.createElement('style');
+        style.textContent = `
+            .rotate-180 {
+                transform: rotate(180deg);
+            }
+            .transition-transform {
+                transition-property: transform;
+                transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+                transition-duration: 150ms;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

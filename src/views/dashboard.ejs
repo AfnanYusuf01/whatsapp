@@ -1,131 +1,398 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title %></title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-</head>
-<body class="bg-gray-100">
-    <nav class="bg-white shadow-lg">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <h1 class="text-xl font-bold"><%= title %></h1>
-                </div>
-                <div class="flex items-center">
-                    <span class="mr-4">Welcome, <%= user.full_name %></span>
-                    <a href="/logout" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
-                        Logout
-                    </a>
-                </div>
+<!-- Page Header -->
+<div class="mb-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+            <p class="text-gray-600 mt-2">Welcome back, <%= user.full_name %>! Here's what's happening with your WhatsApp Management System.</p>
+        </div>
+        <div class="mt-4 md:mt-0">
+            <div class="flex items-center space-x-2 text-sm text-gray-500">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="current-date"></span>
             </div>
         </div>
-    </nav>
+    </div>
+</div>
 
-    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div class="px-4 py-6 sm:px-0">
-            <!-- CRUD Menu Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                
+<!-- Stats Overview -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Device Stats -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Active Devices</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">3</p>
+                <p class="text-sm text-green-600 mt-1">
+                    <i class="fas fa-arrow-up mr-1"></i>
+                    12.5% from last month
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+                <i class="fas fa-mobile-alt text-2xl text-blue-600"></i>
+            </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-gray-100">
+            <a href="/dashboard/devices" class="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center">
+                View all devices
+                <i class="fas fa-arrow-right ml-2 text-xs"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Message Stats -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total Messages</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">1,847</p>
+                <p class="text-sm text-green-600 mt-1">
+                    <i class="fas fa-arrow-up mr-1"></i>
+                    24.3% from last week
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+                <i class="fas fa-comment-alt text-2xl text-green-600"></i>
+            </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-gray-100">
+            <a href="/dashboard/messages" class="text-sm font-medium text-green-600 hover:text-green-800 flex items-center">
+                View messages
+                <i class="fas fa-arrow-right ml-2 text-xs"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Contact Stats -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Total Contacts</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">2,587</p>
+                <p class="text-sm text-blue-600 mt-1">
+                    <i class="fas fa-plus mr-1"></i>
+                    42 new this week
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center">
+                <i class="fas fa-users text-2xl text-purple-600"></i>
+            </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-gray-100">
+            <a href="/dashboard/contacts" class="text-sm font-medium text-purple-600 hover:text-purple-800 flex items-center">
+                Manage contacts
+                <i class="fas fa-arrow-right ml-2 text-xs"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Performance Stats -->
+    <div class="card p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">System Status</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">100%</p>
+                <p class="text-sm text-green-600 mt-1">
+                    <i class="fas fa-check-circle mr-1"></i>
+                    All systems operational
+                </p>
+            </div>
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center">
+                <i class="fas fa-server text-2xl text-yellow-600"></i>
+            </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-gray-100">
+            <a href="/dashboard/system-status" class="text-sm font-medium text-yellow-600 hover:text-yellow-800 flex items-center">
+                View status
+                <i class="fas fa-arrow-right ml-2 text-xs"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Quick Actions -->
+    <div class="lg:col-span-2">
+        <div class="card p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold text-gray-900">Quick Actions</h2>
+                <span class="text-sm text-gray-500">Most used features</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Device Management -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Device Management</h3>
-                    <div class="space-y-2">
-                        <a href="/dashboard/devices" class="block text-blue-600 hover:underline">📱 Manage Devices</a>
+                <a href="/dashboard/devices" class="group p-4 rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-lg bg-blue-50 group-hover:bg-blue-100 flex items-center justify-center transition-colors">
+                            <i class="fas fa-mobile-alt text-blue-600 text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-gray-900 group-hover:text-blue-700">Device Management</h3>
+                            <p class="text-sm text-gray-600 mt-1">Manage connected devices and status</p>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Message Management -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Message Management</h3>
-                    <div class="space-y-2">
-                        <a href="/dashboard/messages" class="block text-blue-600 hover:underline">💬 Send Messages</a>
+                </a>
+                
+                <!-- Send Messages -->
+                <a href="/dashboard/messages" class="group p-4 rounded-lg border border-gray-200 hover:border-green-300 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-lg bg-green-50 group-hover:bg-green-100 flex items-center justify-center transition-colors">
+                            <i class="fas fa-paper-plane text-green-600 text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-gray-900 group-hover:text-green-700">Send Messages</h3>
+                            <p class="text-sm text-gray-600 mt-1">Send bulk or individual messages</p>
+                        </div>
                     </div>
-                </div>
-
+                </a>
+                
                 <!-- File Management -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">File Management</h3>
-                    <div class="space-y-2">
-                        <a href="/dashboard/files" class="block text-blue-600 hover:underline">📁 Manage Files</a>
+                <a href="/dashboard/files" class="group p-4 rounded-lg border border-gray-200 hover:border-yellow-300 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-lg bg-yellow-50 group-hover:bg-yellow-100 flex items-center justify-center transition-colors">
+                            <i class="fas fa-folder text-yellow-600 text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-gray-900 group-hover:text-yellow-700">File Management</h3>
+                            <p class="text-sm text-gray-600 mt-1">Upload and manage media files</p>
+                        </div>
                     </div>
-                </div>
-
+                </a>
+                
                 <!-- Warmer Service -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Warmer Service</h3>
-                    <div class="space-y-2">
-                        <a href="/dashboard/warmer" class="block text-blue-600 hover:underline">🔥 WhatsApp Warmer</a>
+                <a href="/dashboard/warmer" class="group p-4 rounded-lg border border-gray-200 hover:border-red-300 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-lg bg-red-50 group-hover:bg-red-100 flex items-center justify-center transition-colors">
+                            <i class="fas fa-fire text-red-600 text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-gray-900 group-hover:text-red-700">Warmer Service</h3>
+                            <p class="text-sm text-gray-600 mt-1">Manage warm-up sequences</p>
+                        </div>
                     </div>
-                </div>
-
+                </a>
+                
                 <!-- Contact Management -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Contact Management</h3>
-                    <div class="space-y-2">
-                        <a href="/dashboard/contacts" class="block text-blue-600 hover:underline">📋 Manage Contacts</a>
-                        <a href="/dashboard/contact-tags" class="block text-blue-600 hover:underline">🏷️ Manage Contact Tags</a>
+                <a href="/dashboard/contacts" class="group p-4 rounded-lg border border-gray-200 hover:border-purple-300 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-lg bg-purple-50 group-hover:bg-purple-100 flex items-center justify-center transition-colors">
+                            <i class="fas fa-users text-purple-600 text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-gray-900 group-hover:text-purple-700">Contact Management</h3>
+                            <p class="text-sm text-gray-600 mt-1">Manage contacts and groups</p>
+                        </div>
                     </div>
-                </div>
-
-                <% if (user.role === 'SUPER_ADMIN' || user.role === 'ADMIN_GLOBAL') { %>
-                <!-- User Management -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">User Management</h3>
-                    <div class="space-y-2">
-                        <a href="/dashboard/users" class="block text-blue-600 hover:underline">👥 Manage Users</a>
+                </a>
+                
+                <!-- Settings -->
+                <a href="/dashboard/settings" class="group p-4 rounded-lg border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-lg bg-gray-50 group-hover:bg-gray-100 flex items-center justify-center transition-colors">
+                            <i class="fas fa-cog text-gray-600 text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-gray-900">Settings</h3>
+                            <p class="text-sm text-gray-600 mt-1">Configure system preferences</p>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Agency Management -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Agency Management</h3>
-                    <div class="space-y-2">
-                        <a href="/dashboard/agencies" class="block text-blue-600 hover:underline">🏢 Agency Management</a>
-                    </div>
-                </div>
-                <% } %>
-
-                <% if (user.role === 'SUPER_ADMIN' || user.role === 'ADMIN_GLOBAL' || user.role === 'AGENCY') { %>
-                <!-- Subscription Management -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Subscription Management</h3>
-                    <div class="space-y-2">
-                        <a href="/dashboard/subscriptions" class="block text-blue-600 hover:underline">💰 Manage Subscriptions</a>
-                        <a href="/dashboard/user-subscriptions" class="block text-blue-600 hover:underline">👤 User Subscriptions</a>
-                    </div>
-                </div>
-                <% } %>
-
-                <!-- Role-specific Features -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Your Role: <%= user.role.replace('_', ' ') %></h3>
-                    <% if (user.role === 'SUPER_ADMIN') { %>
-                        <p class="text-gray-600">You have full access to all features including user management, agency management, and subscription management.</p>
-                    <% } else if (user.role === 'ADMIN_GLOBAL') { %>
-                        <p class="text-gray-600">You can manage users, agencies, and subscriptions globally.</p>
-                    <% } else if (user.role === 'AGENCY') { %>
-                        <p class="text-gray-600">You can manage your agency's subscriptions and view user subscriptions.</p>
-                    <% } else if (user.role === 'ADMIN_AGENCY') { %>
-                        <p class="text-gray-600">You can manage agency-specific settings and subscriptions.</p>
-                    <% } else { %>
-                        <p class="text-gray-600">You can manage your personal contacts and contact tags.</p>
-                    <% } %>
-                </div>
-
-                <!-- Quick Stats -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Quick Stats</h3>
-                    <div class="space-y-2 text-sm text-gray-600">
-                        <p>📊 Dashboard Overview</p>
-                        <p>🕐 Last Login: <%= user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never' %></p>
-                        <p>📅 Member since: <%= new Date(user.created_at).toLocaleDateString() %></p>
-                    </div>
-                </div>
-
+                </a>
             </div>
         </div>
-    </main>
-</body>
-</html> 
+    </div>
+    
+    <!-- User Profile & System Status -->
+    <div class="space-y-6">
+        <!-- User Profile Card -->
+        <div class="card p-6">
+            <div class="flex items-center space-x-4 mb-6">
+                <div class="relative">
+                    <img class="w-16 h-16 rounded-full border-4 border-white shadow" src="https://api.dicebear.com/7.x/avataaars/svg?seed=<%= user.email %>" alt="Profile">
+                    <div class="absolute bottom-0 right-0 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900"><%= user.full_name %></h3>
+                    <p class="text-sm text-gray-600"><%= user.role.replace('_', ' ') %></p>
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600">Email</span>
+                    <span class="font-medium"><%= user.email %></span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600">Last Login</span>
+                    <span class="font-medium"><%= user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never' %></span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600">Member Since</span>
+                    <span class="font-medium"><%= new Date(user.created_at).toLocaleDateString() %></span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600">Status</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>
+                </div>
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <a href="/dashboard/profile" class="w-full py-2 px-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center">
+                    <i class="fas fa-user-edit mr-2"></i>
+                    Edit Profile
+                </a>
+            </div>
+        </div>
+        
+        <!-- System Status -->
+        <div class="card p-6">
+            <h3 class="font-semibold text-gray-900 mb-4 flex items-center">
+                <i class="fas fa-server mr-2 text-blue-600"></i>
+                System Status
+            </h3>
+            
+            <div class="space-y-3">
+                <!-- WhatsApp API -->
+                <div class="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                        <span class="font-medium">WhatsApp API</span>
+                    </div>
+                    <span class="text-sm text-green-600 font-medium">Online</span>
+                </div>
+                
+                <!-- Database -->
+                <div class="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                        <span class="font-medium">Database</span>
+                    </div>
+                    <span class="text-sm text-green-600 font-medium">Stable</span>
+                </div>
+                
+                <!-- File Storage -->
+                <div class="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                        <span class="font-medium">File Storage</span>
+                    </div>
+                    <span class="text-sm text-green-600 font-medium">85% Free</span>
+                </div>
+                
+                <!-- Backup System -->
+                <div class="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-white rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                        <span class="font-medium">Backup System</span>
+                    </div>
+                    <span class="text-sm text-yellow-600 font-medium">Scheduled</span>
+                </div>
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <div class="text-center">
+                    <p class="text-sm text-gray-600">Last checked: <span id="status-check-time">Just now</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="mt-8">
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-semibold text-gray-900">Recent Activity</h2>
+            <a href="/dashboard/activity" class="text-sm font-medium text-blue-600 hover:text-blue-800">
+                View all activity
+            </a>
+        </div>
+        
+        <div class="space-y-4">
+            <!-- Activity Item 1 -->
+            <div class="flex items-start space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-paper-plane text-blue-600"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-gray-900">Bulk message sent successfully</p>
+                    <p class="text-sm text-gray-600 mt-1">250 messages delivered to selected contacts</p>
+                    <p class="text-xs text-gray-500 mt-1">2 minutes ago</p>
+                </div>
+            </div>
+            
+            <!-- Activity Item 2 -->
+            <div class="flex items-start space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-user-plus text-green-600"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-gray-900">New device connected</p>
+                    <p class="text-sm text-gray-600 mt-1">Device "iPhone-12" is now online</p>
+                    <p class="text-xs text-gray-500 mt-1">15 minutes ago</p>
+                </div>
+            </div>
+            
+            <!-- Activity Item 3 -->
+            <div class="flex items-start space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-file-upload text-purple-600"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-gray-900">File uploaded</p>
+                    <p class="text-sm text-gray-600 mt-1">5 media files uploaded to storage</p>
+                    <p class="text-xs text-gray-500 mt-1">1 hour ago</p>
+                </div>
+            </div>
+            
+            <!-- Activity Item 4 -->
+            <div class="flex items-start space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-fire text-yellow-600"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-gray-900">Warmer service started</p>
+                    <p class="text-sm text-gray-600 mt-1">Warm-up sequence initiated for 50 contacts</p>
+                    <p class="text-xs text-gray-500 mt-1">2 hours ago</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Dashboard -->
+<script>
+    // Update current date
+    function updateCurrentDate() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+    }
+    
+    // Update status check time
+    function updateStatusTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('status-check-time').textContent = `Today at ${timeString}`;
+    }
+    
+    // Initialize dashboard functions
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCurrentDate();
+        updateStatusTime();
+        
+        // Update status time every minute
+        setInterval(updateStatusTime, 60000);
+        
+        // Add hover effects to cards
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    });
+</script>

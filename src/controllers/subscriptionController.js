@@ -25,7 +25,8 @@ export const index = async (req, res) => {
       subscriptions,  
       agencies,
       user: req.user,
-      title: 'Subscription Management'
+      title: 'Subscription Management',
+      currentPage: 'subscriptions'
     });
   } catch (error) {
     console.error('Error fetching subscriptions:', error);
